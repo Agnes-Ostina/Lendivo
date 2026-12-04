@@ -1,0 +1,42 @@
+# Run from the repository root so the root .env file is loaded:
+#   docker compose --env-file .env -f infrastructure/docker-compose.yml up -d
+# Compose reads ".env" from the project directory (here: infrastructure/), not the
+# repository root, so --env-file is required.
+name: lendivo
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: lendivo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lendivo}
+      POSTGRES_USER: ${POSTGRES_USER:-lendivo_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - lendivo_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lendivo_app} -d ${POSTGRES_DB:-lendivo}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:RELEASE.2025-02-07T23-21-09Z
+    container_name: lendivo-minio
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-lendivo_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in the root .env file}
+    ports:
+      - "127.0.0.1:${MINIO_API_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - lendivo_minio_data:/data
+
+volumes:
+  lendivo_postgres_data:
+  lendivo_minio_data:

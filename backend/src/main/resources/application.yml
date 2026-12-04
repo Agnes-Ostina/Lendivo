@@ -1,0 +1,28 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: lendivo-api
+  config:
+    # Optionally load the repository-root .env (KEY=value lines) when the app is started
+    # from the backend/ directory (e.g. ./mvnw spring-boot:run). Real environment
+    # variables still take precedence over this file.
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/lendivo}
+    username: ${DB_USERNAME:lendivo_app}
+    # No real default: DB_PASSWORD must be supplied through the environment or the root .env file.
+    # (An unresolved "${DB_PASSWORD}" would be passed literally as the password, so an empty
+    # fallback is used instead; the database connection then fails authentication.)
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  sql:
+    init:
+      mode: never
