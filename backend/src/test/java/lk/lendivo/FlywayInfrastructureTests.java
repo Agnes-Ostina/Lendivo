@@ -17,12 +17,16 @@ import org.flywaydb.core.api.MigrationState;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
-@SpringBootTest
+@SpringBootTest(classes = LendivoApplication.class)
 class FlywayInfrastructureTests {
 
     @Autowired
@@ -54,6 +58,11 @@ class FlywayInfrastructureTests {
                 .isEqualTo("validate");
     }
 
+    @Configuration(proxyBeanMethods = false)
+    @ImportAutoConfiguration({DataSourceAutoConfiguration.class, FlywayAutoConfiguration.class})
+    private static class IsolatedFlywayStartupConfig {
+    }
+
     @Test
     void flywayExecutesVersionedMigrationAndRecordsHistoryOnStartupInIsolatedSchema() throws Exception {
         String isolatedSchema = "flyway_verify_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
@@ -63,14 +72,14 @@ class FlywayInfrastructureTests {
             stmt.execute("CREATE SCHEMA " + isolatedSchema);
         }
 
-        try (ConfigurableApplicationContext isolatedContext = new SpringApplicationBuilder(LendivoApplication.class)
-                .web(WebApplicationType.NONE)
-                .run(
-                        "--spring.flyway.schemas=" + isolatedSchema,
-                        "--spring.flyway.default-schema=" + isolatedSchema,
-                        "--spring.flyway.locations=classpath:db/test-migration",
-                        "--spring.jpa.properties.hibernate.default_schema=" + isolatedSchema
-                )) {
+        try (ConfigurableApplicationContext isolatedContext =
+                new SpringApplicationBuilder(IsolatedFlywayStartupConfig.class)
+                        .web(WebApplicationType.NONE)
+                        .run(
+                                "--spring.flyway.schemas=" + isolatedSchema,
+                                "--spring.flyway.default-schema=" + isolatedSchema,
+                                "--spring.flyway.locations=classpath:db/test-migration"
+                        )) {
             Flyway isolatedFlyway = isolatedContext.getBean(Flyway.class);
             MigrationInfo[] applied = isolatedFlyway.info().applied();
 

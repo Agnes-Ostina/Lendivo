@@ -6,7 +6,7 @@ A multi-vendor rental, resale and relocation marketplace with an integrated shop
 - Frontend: React + TypeScript + Vite
 - Backend: Java 21 + Spring Boot + Maven
 - Database: PostgreSQL
-- Authentication (planned): Spring Security + JWT
+- Authentication: Spring Security + JWT (HS256)
 - File storage (planned): MinIO
 - Payment testing (planned): PayHere Sandbox
 - Local infrastructure: Docker Compose
@@ -31,8 +31,9 @@ lendivo/
 ## Run locally
 
 ### 0. Configure environment
-Copy `.env.example` to `.env` in the repository root and fill in the empty password values
-(`POSTGRES_PASSWORD`, `DB_PASSWORD` and `MINIO_ROOT_PASSWORD`). `DB_PASSWORD` must equal `POSTGRES_PASSWORD`.
+Copy `.env.example` to `.env` in the repository root and fill in the required secret values:
+`POSTGRES_PASSWORD`, `DB_PASSWORD` (must equal `POSTGRES_PASSWORD`), `MINIO_ROOT_PASSWORD`, and
+`JWT_SECRET` (at least 32 UTF-8 bytes / 256 bits for HS256 signing).
 `.env` is gitignored; never commit it.
 ```powershell
 Copy-Item .env.example .env
@@ -46,8 +47,10 @@ docker compose --env-file .env -f infrastructure/docker-compose.yml up -d
 ```
 
 ### 2. Start backend
-The backend reads `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` from real environment variables or, when started
-from `backend/`, from the root `.env` file. `DB_PASSWORD` has no default (an empty value fails authentication).
+The backend reads `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET` (plus optional `JWT_ISSUER`,
+`JWT_AUDIENCE`, `JWT_EXPIRATION_SECONDS`) from real environment variables or, when started
+from `backend/`, from the root `.env` file. `DB_PASSWORD` and `JWT_SECRET` have no defaults; startup
+fails fast if `JWT_SECRET` is missing or shorter than 32 bytes.
 
 > If another PostgreSQL is already listening on port 5432 on your machine, set `POSTGRES_PORT=5433` and
 > `DB_URL=jdbc:postgresql://localhost:5433/lendivo` in `.env` so the Docker container does not clash with it.

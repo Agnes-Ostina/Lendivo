@@ -32,3 +32,13 @@ spring:
   sql:
     init:
       mode: never
+
+lendivo:
+  security:
+    jwt:
+      # REQUIRED: supply a high-entropy signing secret (>= 32 UTF-8 bytes) via JWT_SECRET
+      # in the environment or root .env file. Startup fails fast if missing or too short.
+      secret: ${JWT_SECRET:}
+      issuer: ${JWT_ISSUER:lendivo-api}
+      audience: ${JWT_AUDIENCE:lendivo-client}
+      expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
