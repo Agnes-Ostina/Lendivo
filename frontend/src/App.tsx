@@ -4,8 +4,11 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { ForbiddenPage } from './pages/ForbiddenPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { ProviderOnboardingPage } from './pages/ProviderOnboardingPage'
+import { ProviderProfilePage } from './pages/ProviderProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RoleDashboardPage } from './pages/RoleDashboardPage'
+import { PROVIDER_ROLE_CODES } from './types/provider'
 
 function App() {
   return (
@@ -60,6 +63,23 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={['ADMIN']}>
               <RoleDashboardPage role="ADMIN" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/provider/onboarding"
+          element={
+            <ProtectedRoute allowedRoles={PROVIDER_ROLE_CODES}>
+              <ProviderOnboardingPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider/profile"
+          element={
+            <ProtectedRoute allowedRoles={PROVIDER_ROLE_CODES}>
+              <ProviderProfilePage />
             </ProtectedRoute>
           }
         />
