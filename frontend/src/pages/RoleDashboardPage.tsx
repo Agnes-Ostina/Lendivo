@@ -133,6 +133,11 @@ export function RoleDashboardPage({ role }: RoleDashboardPageProps) {
                 Manage provider profile
               </Link>
             )}
+            {(role === 'SHOP_OWNER' || role === 'ADMIN') && (
+              <Link to="/shops" className="btn btn-secondary">
+                {role === 'SHOP_OWNER' ? 'Manage rental shops' : 'View rental shops'}
+              </Link>
+            )}
           </div>
         </div>
       )}

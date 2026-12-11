@@ -9,6 +9,9 @@ export function AppLayout() {
 
   const allowedRoutes = user ? getAllowedRoleRoutes(user.roles) : []
   const showProviderNav = user ? isProviderUser(user.roles) : false
+  const showShopsNav = user
+    ? user.roles.includes('SHOP_OWNER') || user.roles.includes('ADMIN')
+    : false
 
   const handleLogout = () => {
     logout('You have been signed out.')
@@ -68,6 +71,14 @@ export function AppLayout() {
                     className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
                   >
                     Provider Profile
+                  </NavLink>
+                )}
+                {showShopsNav && (
+                  <NavLink
+                    to="/shops"
+                    className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                  >
+                    Shops
                   </NavLink>
                 )}
                 <div className="nav-user">
