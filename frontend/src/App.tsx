@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/AppLayout'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { CustomerReservationsPage } from './pages/CustomerReservationsPage'
 import { ForbiddenPage } from './pages/ForbiddenPage'
 import { HomePage } from './pages/HomePage'
 import { InventoryManagementPage } from './pages/InventoryManagementPage'
@@ -9,6 +10,7 @@ import { MarketplaceItemDetailPage } from './pages/MarketplaceItemDetailPage'
 import { MarketplacePage } from './pages/MarketplacePage'
 import { ProviderOnboardingPage } from './pages/ProviderOnboardingPage'
 import { ProviderProfilePage } from './pages/ProviderProfilePage'
+import { ProviderReservationsPage } from './pages/ProviderReservationsPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RoleDashboardPage } from './pages/RoleDashboardPage'
 import { ShopManagementPage } from './pages/ShopManagementPage'
@@ -102,6 +104,22 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={['SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN']}>
               <InventoryManagementPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reservations"
+          element={
+            <ProtectedRoute allowedRoles={['CUSTOMER']}>
+              <CustomerReservationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider/reservations"
+          element={
+            <ProtectedRoute allowedRoles={['SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN']}>
+              <ProviderReservationsPage />
             </ProtectedRoute>
           }
         />

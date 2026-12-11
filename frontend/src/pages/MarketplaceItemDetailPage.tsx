@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { AvailabilityBookingPanel } from '../components/AvailabilityBookingPanel'
 import { marketplaceApi } from '../services/marketplaceApi'
 import { ApiError } from '../types/auth'
 import { formatCurrency, RENTAL_RATE_UNIT_LABELS } from '../types/catalogue'
@@ -191,15 +192,7 @@ export function MarketplaceItemDetailPage() {
             </dl>
           </div>
 
-          <div className="alert alert-info" role="note">
-            <strong>Availability notice:</strong> {item.availabilityNote}
-          </div>
-
-          <div className="panel-actions">
-            <button type="button" className="btn btn-primary" disabled>
-              Online booking — Coming soon
-            </button>
-          </div>
+          <AvailabilityBookingPanel item={item} />
         </div>
       </div>
 

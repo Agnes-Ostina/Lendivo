@@ -314,8 +314,8 @@ describe('Marketplace discovery, search, filters, comparison, and item details',
     expect(screen.getByText(/Minor tripod scuff\./i)).toBeInTheDocument()
     expect(screen.getByText(/Return with lens cap attached\./i)).toBeInTheDocument()
     expect(screen.getByText(/Mon-Sat 08:30-18:00/i)).toBeInTheDocument()
-    expect(screen.getByText(/Date-wise availability and reservation confirmation are not yet enabled/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Online booking — Coming soon/i })).toBeDisabled()
+    expect(screen.getByRole('heading', { name: /Check availability & reserve/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Check availability/i })).toBeInTheDocument()
 
     // Switch gallery thumbnail
     await user.click(screen.getByRole('button', { name: /View photo 2/i }))

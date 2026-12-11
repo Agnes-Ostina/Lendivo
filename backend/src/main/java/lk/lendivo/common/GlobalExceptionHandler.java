@@ -14,6 +14,11 @@ import lk.lendivo.identity.service.InvalidCredentialsException;
 import lk.lendivo.identity.service.InvalidRoleException;
 import lk.lendivo.marketplace.exception.MarketplaceItemNotFoundException;
 import lk.lendivo.marketplace.exception.MarketplaceValidationException;
+import lk.lendivo.reservation.exception.InsufficientAvailabilityException;
+import lk.lendivo.reservation.exception.InvalidReservationTransitionException;
+import lk.lendivo.reservation.exception.ReservationAccessDeniedException;
+import lk.lendivo.reservation.exception.ReservationNotFoundException;
+import lk.lendivo.reservation.exception.ReservationValidationException;
 import lk.lendivo.provider.exception.DuplicateProviderProfileException;
 import lk.lendivo.provider.exception.ImmutableProviderFieldException;
 import lk.lendivo.provider.exception.ProviderNotApprovedException;
@@ -36,6 +41,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -295,6 +301,70 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         request.getRequestURI(),
                         ex.getFieldErrors()
+                ));
+    }
+
+    @ExceptionHandler(ReservationNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleReservationNotFound(
+            ReservationNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "RESERVATION_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ReservationAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleReservationAccessDenied(
+            ReservationAccessDeniedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "RESERVATION_ACCESS_DENIED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ReservationValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleReservationValidation(
+            ReservationValidationException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        ex.getFieldErrors()
+                ));
+    }
+
+    @ExceptionHandler(InsufficientAvailabilityException.class)
+    public ResponseEntity<ApiErrorResponse> handleInsufficientAvailability(
+            InsufficientAvailabilityException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "INSUFFICIENT_AVAILABILITY", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidReservationTransitionException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidReservationTransition(
+            InvalidReservationTransitionException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "INVALID_RESERVATION_TRANSITION", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingParam(
+            MissingServletRequestParameterException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        "Required parameter '" + ex.getParameterName() + "' is missing.",
+                        request.getRequestURI(),
+                        Map.of(ex.getParameterName(), "This parameter is required.")
                 ));
     }
 
