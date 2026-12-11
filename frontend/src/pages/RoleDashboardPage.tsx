@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { ApiError, ROLE_METADATA, type RoleCode } from '../types/auth'
+import { isProviderUser } from '../types/provider'
 
 interface RoleDashboardPageProps {
   role: RoleCode
@@ -126,6 +128,11 @@ export function RoleDashboardPage({ role }: RoleDashboardPageProps) {
             >
               {verifyingAccess ? 'Checking access...' : `Check ${metadata.label} API access`}
             </button>
+            {isProviderUser([role]) && (
+              <Link to="/provider/profile" className="btn btn-secondary">
+                Manage provider profile
+              </Link>
+            )}
           </div>
         </div>
       )}

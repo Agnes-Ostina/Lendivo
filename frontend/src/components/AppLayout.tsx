@@ -1,12 +1,14 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { getAllowedRoleRoutes, ROLE_METADATA } from '../types/auth'
+import { isProviderUser } from '../types/provider'
 
 export function AppLayout() {
   const { isAuthenticated, user, logout } = useAuth()
   const navigate = useNavigate()
 
   const allowedRoutes = user ? getAllowedRoleRoutes(user.roles) : []
+  const showProviderNav = user ? isProviderUser(user.roles) : false
 
   const handleLogout = () => {
     logout('You have been signed out.')
@@ -60,6 +62,14 @@ export function AppLayout() {
                     {roleRoute.navLabel} Dashboard
                   </NavLink>
                 ))}
+                {showProviderNav && (
+                  <NavLink
+                    to="/provider/profile"
+                    className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                  >
+                    Provider Profile
+                  </NavLink>
+                )}
                 <div className="nav-user">
                   <span className="nav-user-name">{user?.fullName}</span>
                   <div className="nav-role-badges">

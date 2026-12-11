@@ -7,6 +7,13 @@ import lk.lendivo.identity.service.DuplicateEmailException;
 import lk.lendivo.identity.service.ForbiddenRoleRegistrationException;
 import lk.lendivo.identity.service.InvalidCredentialsException;
 import lk.lendivo.identity.service.InvalidRoleException;
+import lk.lendivo.provider.exception.DuplicateProviderProfileException;
+import lk.lendivo.provider.exception.ImmutableProviderFieldException;
+import lk.lendivo.provider.exception.ProviderNotApprovedException;
+import lk.lendivo.provider.exception.ProviderOwnershipException;
+import lk.lendivo.provider.exception.ProviderProfileNotFoundException;
+import lk.lendivo.provider.exception.ProviderRoleMismatchException;
+import lk.lendivo.provider.exception.ProviderValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -17,6 +24,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -81,6 +89,83 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return build(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateProviderProfileException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateProviderProfile(
+            DuplicateProviderProfileException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "DUPLICATE_PROVIDER_PROFILE", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ProviderProfileNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleProviderProfileNotFound(
+            ProviderProfileNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "PROVIDER_PROFILE_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ProviderRoleMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> handleProviderRoleMismatch(
+            ProviderRoleMismatchException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "PROVIDER_ROLE_MISMATCH", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ProviderOwnershipException.class)
+    public ResponseEntity<ApiErrorResponse> handleProviderOwnershipViolation(
+            ProviderOwnershipException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "PROVIDER_OWNERSHIP_VIOLATION", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ImmutableProviderFieldException.class)
+    public ResponseEntity<ApiErrorResponse> handleImmutableProviderField(
+            ImmutableProviderFieldException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, "IMMUTABLE_FIELD_UPDATE", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ProviderNotApprovedException.class)
+    public ResponseEntity<ApiErrorResponse> handleProviderNotApproved(
+            ProviderNotApprovedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "PROVIDER_NOT_APPROVED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ProviderValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleProviderValidation(
+            ProviderValidationException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        ex.getFieldErrors()
+                ));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex,
+            HttpServletRequest request
+    ) {
+        return build(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_PARAMETER",
+                "Invalid value for parameter '" + ex.getName() + "'.",
+                request
+        );
     }
 
     @ExceptionHandler(AccessDeniedException.class)
