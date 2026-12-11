@@ -14,6 +14,12 @@ import lk.lendivo.provider.exception.ProviderOwnershipException;
 import lk.lendivo.provider.exception.ProviderProfileNotFoundException;
 import lk.lendivo.provider.exception.ProviderRoleMismatchException;
 import lk.lendivo.provider.exception.ProviderValidationException;
+import lk.lendivo.shop.exception.DuplicateShopException;
+import lk.lendivo.shop.exception.DuplicateShopLocationException;
+import lk.lendivo.shop.exception.ShopAccessDeniedException;
+import lk.lendivo.shop.exception.ShopLocationNotFoundException;
+import lk.lendivo.shop.exception.ShopNotFoundException;
+import lk.lendivo.shop.exception.ShopValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -142,6 +148,62 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ProviderValidationException.class)
     public ResponseEntity<ApiErrorResponse> handleProviderValidation(
             ProviderValidationException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        ex.getFieldErrors()
+                ));
+    }
+
+    @ExceptionHandler(ShopNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleShopNotFound(
+            ShopNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "SHOP_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ShopLocationNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleShopLocationNotFound(
+            ShopLocationNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "SHOP_LOCATION_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ShopAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleShopAccessDenied(
+            ShopAccessDeniedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "SHOP_ACCESS_DENIED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateShopException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateShop(
+            DuplicateShopException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "DUPLICATE_SHOP", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateShopLocationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateShopLocation(
+            DuplicateShopLocationException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "DUPLICATE_SHOP_LOCATION", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ShopValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleShopValidation(
+            ShopValidationException ex,
             HttpServletRequest request
     ) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)

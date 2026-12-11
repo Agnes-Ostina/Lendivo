@@ -8,6 +8,7 @@ import { ProviderOnboardingPage } from './pages/ProviderOnboardingPage'
 import { ProviderProfilePage } from './pages/ProviderProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RoleDashboardPage } from './pages/RoleDashboardPage'
+import { ShopManagementPage } from './pages/ShopManagementPage'
 import { PROVIDER_ROLE_CODES } from './types/provider'
 
 function App() {
@@ -80,6 +81,14 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={PROVIDER_ROLE_CODES}>
               <ProviderProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/shops"
+          element={
+            <ProtectedRoute allowedRoles={['SHOP_OWNER', 'ADMIN']}>
+              <ShopManagementPage />
             </ProtectedRoute>
           }
         />
