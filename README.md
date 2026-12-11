@@ -72,12 +72,16 @@ Tests (`contextLoads` requires the PostgreSQL container to be running):
 ```
 
 ### 3. Start frontend
+Copy `frontend/.env.example` to `frontend/.env` only if you need to override the default backend URL (`VITE_API_BASE_URL=http://localhost:8080`). Never place secrets in `VITE_*` variables.
+The backend allows CORS requests from `CORS_ALLOWED_ORIGINS` (default `http://localhost:5173`).
 ```bash
 cd frontend
 npm ci
 npm run dev
 ```
-Other scripts: `npm run lint`, `npm run build`.
+Other scripts: `npm run lint`, `npm test`, `npm run build`.
+
+> **Frontend session note:** Access tokens are stored strictly in memory (never in `localStorage` or `sessionStorage`). Refreshing the browser clears the in-memory session and requires signing in again.
 
 Frontend: http://localhost:5173  
 Backend health endpoint: http://localhost:8080/api/health  

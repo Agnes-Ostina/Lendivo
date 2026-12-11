@@ -1,13 +1,72 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { AppLayout } from './components/AppLayout'
+import { ProtectedRoute } from './components/ProtectedRoute'
+import { ForbiddenPage } from './pages/ForbiddenPage'
+import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
+import { RegisterPage } from './pages/RegisterPage'
+import { RoleDashboardPage } from './pages/RoleDashboardPage'
+
 function App() {
   return (
-    <main className="welcome">
-      <p className="eyebrow">MULTI-VENDOR RENTAL MARKETPLACE</p>
-      <h1>Welcome to Lendivo</h1>
-      <p className="intro">
-        Discover, rent and manage items through one connected marketplace.
-      </p>
-      <p className="status">Project scaffold is ready for development.</p>
-    </main>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/forbidden"
+          element={
+            <ProtectedRoute>
+              <ForbiddenPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/dashboard/customer"
+          element={
+            <ProtectedRoute allowedRoles={['CUSTOMER']}>
+              <RoleDashboardPage role="CUSTOMER" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/shop-owner"
+          element={
+            <ProtectedRoute allowedRoles={['SHOP_OWNER']}>
+              <RoleDashboardPage role="SHOP_OWNER" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/lender"
+          element={
+            <ProtectedRoute allowedRoles={['INDIVIDUAL_LENDER']}>
+              <RoleDashboardPage role="INDIVIDUAL_LENDER" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/relocation"
+          element={
+            <ProtectedRoute allowedRoles={['RELOCATION_SELLER']}>
+              <RoleDashboardPage role="RELOCATION_SELLER" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/admin"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <RoleDashboardPage role="ADMIN" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   )
 }
 

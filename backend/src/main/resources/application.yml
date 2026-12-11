@@ -35,6 +35,8 @@ spring:
 
 lendivo:
   security:
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
     jwt:
       # REQUIRED: supply a high-entropy signing secret (>= 32 UTF-8 bytes) via JWT_SECRET
       # in the environment or root .env file. Startup fails fast if missing or too short.
