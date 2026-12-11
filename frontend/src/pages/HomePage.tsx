@@ -17,7 +17,10 @@ export function HomePage() {
 
       {isAuthenticated && user ? (
         <div className="hero-actions">
-          <Link to={dashboardRoute} className="btn btn-primary">
+          <Link to="/marketplace" className="btn btn-primary">
+            Browse marketplace
+          </Link>
+          <Link to={dashboardRoute} className="btn btn-secondary">
             Go to my dashboard
           </Link>
           <span className="hero-signed-in">
@@ -27,7 +30,10 @@ export function HomePage() {
         </div>
       ) : (
         <div className="hero-actions">
-          <Link to="/register" className="btn btn-primary">
+          <Link to="/marketplace" className="btn btn-primary">
+            Browse marketplace
+          </Link>
+          <Link to="/register" className="btn btn-secondary">
             Create an account
           </Link>
           <Link to="/login" className="btn btn-secondary">

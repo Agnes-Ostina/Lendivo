@@ -143,6 +143,9 @@ export function RoleDashboardPage({ role }: RoleDashboardPageProps) {
                 {role === 'ADMIN' ? 'View rental inventory' : 'Manage rental inventory'}
               </Link>
             )}
+            <Link to="/marketplace" className="btn btn-secondary">
+              Browse marketplace
+            </Link>
           </div>
         </div>
       )}

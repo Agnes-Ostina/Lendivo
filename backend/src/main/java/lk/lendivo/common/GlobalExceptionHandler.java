@@ -12,6 +12,8 @@ import lk.lendivo.identity.service.DuplicateEmailException;
 import lk.lendivo.identity.service.ForbiddenRoleRegistrationException;
 import lk.lendivo.identity.service.InvalidCredentialsException;
 import lk.lendivo.identity.service.InvalidRoleException;
+import lk.lendivo.marketplace.exception.MarketplaceItemNotFoundException;
+import lk.lendivo.marketplace.exception.MarketplaceValidationException;
 import lk.lendivo.provider.exception.DuplicateProviderProfileException;
 import lk.lendivo.provider.exception.ImmutableProviderFieldException;
 import lk.lendivo.provider.exception.ProviderNotApprovedException;
@@ -259,6 +261,30 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RentalItemValidationException.class)
     public ResponseEntity<ApiErrorResponse> handleRentalItemValidation(
             RentalItemValidationException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        ex.getFieldErrors()
+                ));
+    }
+
+    @ExceptionHandler(MarketplaceItemNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleMarketplaceItemNotFound(
+            MarketplaceItemNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "MARKETPLACE_ITEM_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(MarketplaceValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleMarketplaceValidation(
+            MarketplaceValidationException ex,
             HttpServletRequest request
     ) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)

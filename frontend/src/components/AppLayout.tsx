@@ -45,6 +45,12 @@ export function AppLayout() {
                   Home
                 </NavLink>
                 <NavLink
+                  to="/marketplace"
+                  className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                >
+                  Marketplace
+                </NavLink>
+                <NavLink
                   to="/login"
                   className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
                 >
@@ -61,6 +67,12 @@ export function AppLayout() {
               </>
             ) : (
               <>
+                <NavLink
+                  to="/marketplace"
+                  className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                >
+                  Marketplace
+                </NavLink>
                 {allowedRoutes.map((roleRoute) => (
                   <NavLink
                     key={roleRoute.code}

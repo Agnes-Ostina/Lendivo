@@ -5,6 +5,8 @@ import { ForbiddenPage } from './pages/ForbiddenPage'
 import { HomePage } from './pages/HomePage'
 import { InventoryManagementPage } from './pages/InventoryManagementPage'
 import { LoginPage } from './pages/LoginPage'
+import { MarketplaceItemDetailPage } from './pages/MarketplaceItemDetailPage'
+import { MarketplacePage } from './pages/MarketplacePage'
 import { ProviderOnboardingPage } from './pages/ProviderOnboardingPage'
 import { ProviderProfilePage } from './pages/ProviderProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -17,6 +19,8 @@ function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/marketplace" element={<MarketplacePage />} />
+        <Route path="/marketplace/items/:itemId" element={<MarketplaceItemDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route
