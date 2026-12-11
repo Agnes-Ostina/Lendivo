@@ -11,6 +11,8 @@ public final class RoleAuthorization {
     public static final String HAS_PROVIDER_PROFILE_ROLE =
             "hasAnyRole('SHOP_OWNER', 'INDIVIDUAL_LENDER', 'RELOCATION_SELLER')";
     public static final String HAS_SHOP_OWNER_OR_ADMIN = "hasAnyRole('SHOP_OWNER', 'ADMIN')";
+    public static final String HAS_ANY_PROVIDER_OR_ADMIN =
+            "hasAnyRole('SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN')";
 
     private RoleAuthorization() {
     }

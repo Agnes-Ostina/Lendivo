@@ -3,6 +3,11 @@ package lk.lendivo.common;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import lk.lendivo.catalogue.exception.ItemCategoryNotFoundException;
+import lk.lendivo.catalogue.exception.RentalItemAccessDeniedException;
+import lk.lendivo.catalogue.exception.RentalItemImageNotFoundException;
+import lk.lendivo.catalogue.exception.RentalItemNotFoundException;
+import lk.lendivo.catalogue.exception.RentalItemValidationException;
 import lk.lendivo.identity.service.DuplicateEmailException;
 import lk.lendivo.identity.service.ForbiddenRoleRegistrationException;
 import lk.lendivo.identity.service.InvalidCredentialsException;
@@ -20,6 +25,7 @@ import lk.lendivo.shop.exception.ShopAccessDeniedException;
 import lk.lendivo.shop.exception.ShopLocationNotFoundException;
 import lk.lendivo.shop.exception.ShopNotFoundException;
 import lk.lendivo.shop.exception.ShopValidationException;
+import lk.lendivo.storage.StorageException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -31,6 +37,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -215,6 +222,75 @@ public class GlobalExceptionHandler {
                         request.getRequestURI(),
                         ex.getFieldErrors()
                 ));
+    }
+
+    @ExceptionHandler(ItemCategoryNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleItemCategoryNotFound(
+            ItemCategoryNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, "INVALID_CATEGORY", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(RentalItemNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleRentalItemNotFound(
+            RentalItemNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "RENTAL_ITEM_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(RentalItemImageNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleRentalItemImageNotFound(
+            RentalItemImageNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "RENTAL_ITEM_IMAGE_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(RentalItemAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleRentalItemAccessDenied(
+            RentalItemAccessDeniedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "RENTAL_ITEM_ACCESS_DENIED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(RentalItemValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleRentalItemValidation(
+            RentalItemValidationException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        ex.getFieldErrors()
+                ));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleMaxUploadSize(
+            MaxUploadSizeExceededException ex,
+            HttpServletRequest request
+    ) {
+        return build(
+                HttpStatus.PAYLOAD_TOO_LARGE,
+                "FILE_TOO_LARGE",
+                "Uploaded file exceeds the maximum allowed size.",
+                request
+        );
+    }
+
+    @ExceptionHandler(StorageException.class)
+    public ResponseEntity<ApiErrorResponse> handleStorageException(
+            StorageException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_GATEWAY, "STORAGE_ERROR", ex.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

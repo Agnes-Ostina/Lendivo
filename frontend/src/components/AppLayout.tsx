@@ -12,6 +12,11 @@ export function AppLayout() {
   const showShopsNav = user
     ? user.roles.includes('SHOP_OWNER') || user.roles.includes('ADMIN')
     : false
+  const showInventoryNav = user
+    ? user.roles.includes('SHOP_OWNER') ||
+      user.roles.includes('INDIVIDUAL_LENDER') ||
+      user.roles.includes('ADMIN')
+    : false
 
   const handleLogout = () => {
     logout('You have been signed out.')
@@ -79,6 +84,14 @@ export function AppLayout() {
                     className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
                   >
                     Shops
+                  </NavLink>
+                )}
+                {showInventoryNav && (
+                  <NavLink
+                    to="/inventory"
+                    className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                  >
+                    Inventory
                   </NavLink>
                 )}
                 <div className="nav-user">
