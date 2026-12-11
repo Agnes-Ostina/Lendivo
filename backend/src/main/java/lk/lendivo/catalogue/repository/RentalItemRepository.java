@@ -1,0 +1,54 @@
+package lk.lendivo.catalogue.repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import lk.lendivo.catalogue.domain.RentalItem;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface RentalItemRepository extends JpaRepository<RentalItem, UUID> {
+
+    @EntityGraph(attributePaths = {
+            "category",
+            "shop",
+            "shop.providerProfile",
+            "shop.providerProfile.user",
+            "shopLocation",
+            "providerProfile",
+            "providerProfile.user"
+    })
+    Optional<RentalItem> findWithDetailsById(UUID id);
+
+    @EntityGraph(attributePaths = {
+            "category",
+            "shop",
+            "shop.providerProfile",
+            "shop.providerProfile.user",
+            "shopLocation",
+            "providerProfile",
+            "providerProfile.user"
+    })
+    @Query("""
+            select distinct r from RentalItem r
+            left join r.shop s
+            left join s.providerProfile sp
+            left join r.providerProfile lp
+            where sp.user.id = :userId or lp.user.id = :userId
+            order by r.createdAt desc
+            """)
+    List<RentalItem> findAllOwnedByUserId(@Param("userId") UUID userId);
+
+    @EntityGraph(attributePaths = {
+            "category",
+            "shop",
+            "shop.providerProfile",
+            "shop.providerProfile.user",
+            "shopLocation",
+            "providerProfile",
+            "providerProfile.user"
+    })
+    List<RentalItem> findAllByOrderByCreatedAtDesc();
+}

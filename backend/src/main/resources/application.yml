@@ -32,6 +32,10 @@ spring:
   sql:
     init:
       mode: never
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 12MB
 
 lendivo:
   security:
@@ -44,3 +48,12 @@ lendivo:
       issuer: ${JWT_ISSUER:lendivo-api}
       audience: ${JWT_AUDIENCE:lendivo-client}
       expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+  storage:
+    s3:
+      endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+      bucket: ${MINIO_BUCKET:lendivo-uploads}
+      access-key: ${MINIO_ROOT_USER:}
+      secret-key: ${MINIO_ROOT_PASSWORD:}
+      region: ${S3_REGION:us-east-1}
+      presigned-url-expiration-seconds: ${S3_PRESIGNED_EXPIRATION_SECONDS:900}
+      max-image-size-bytes: ${MAX_IMAGE_SIZE_BYTES:5242880}

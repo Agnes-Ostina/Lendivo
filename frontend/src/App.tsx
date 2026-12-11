@@ -3,6 +3,7 @@ import { AppLayout } from './components/AppLayout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { ForbiddenPage } from './pages/ForbiddenPage'
 import { HomePage } from './pages/HomePage'
+import { InventoryManagementPage } from './pages/InventoryManagementPage'
 import { LoginPage } from './pages/LoginPage'
 import { ProviderOnboardingPage } from './pages/ProviderOnboardingPage'
 import { ProviderProfilePage } from './pages/ProviderProfilePage'
@@ -89,6 +90,14 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={['SHOP_OWNER', 'ADMIN']}>
               <ShopManagementPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/inventory"
+          element={
+            <ProtectedRoute allowedRoles={['SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN']}>
+              <InventoryManagementPage />
             </ProtectedRoute>
           }
         />

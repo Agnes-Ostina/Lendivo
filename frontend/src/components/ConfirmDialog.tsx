@@ -3,6 +3,7 @@ interface ConfirmDialogProps {
   message: string
   confirmLabel: string
   confirmingLabel?: string
+  confirmVariant?: 'danger' | 'primary'
   confirming?: boolean
   onConfirm: () => void
   onCancel: () => void
@@ -13,6 +14,7 @@ export function ConfirmDialog({
   message,
   confirmLabel,
   confirmingLabel = 'Processing...',
+  confirmVariant = 'danger',
   confirming = false,
   onConfirm,
   onCancel,
@@ -27,7 +29,7 @@ export function ConfirmDialog({
         <div className="confirm-actions">
           <button
             type="button"
-            className="btn btn-danger"
+            className={`btn ${confirmVariant === 'primary' ? 'btn-primary' : 'btn-danger'}`}
             onClick={onConfirm}
             disabled={confirming}
           >
