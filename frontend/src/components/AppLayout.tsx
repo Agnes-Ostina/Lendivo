@@ -17,6 +17,7 @@ export function AppLayout() {
       user.roles.includes('INDIVIDUAL_LENDER') ||
       user.roles.includes('ADMIN')
     : false
+  const showCustomerReservationsNav = user ? user.roles.includes('CUSTOMER') : false
 
   const handleLogout = () => {
     logout('You have been signed out.')
@@ -99,11 +100,27 @@ export function AppLayout() {
                   </NavLink>
                 )}
                 {showInventoryNav && (
+                  <>
+                    <NavLink
+                      to="/inventory"
+                      className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                    >
+                      Inventory
+                    </NavLink>
+                    <NavLink
+                      to="/provider/reservations"
+                      className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                    >
+                      Reservations
+                    </NavLink>
+                  </>
+                )}
+                {showCustomerReservationsNav && (
                   <NavLink
-                    to="/inventory"
+                    to="/reservations"
                     className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
                   >
-                    Inventory
+                    My Reservations
                   </NavLink>
                 )}
                 <div className="nav-user">
