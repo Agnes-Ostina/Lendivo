@@ -1,0 +1,230 @@
+{
+  "info": {
+    "_postman_id": "d7b2b53e-5e70-4c9a-9f1b-110011001100",
+    "name": "Lendivo — Issue #11 Condition Inspections",
+    "description": "Pickup and return condition inspection endpoints with Silo photo evidence, acknowledgements, unauthorized access tests, and invalid request checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "providerToken", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "unrelatedToken", "value": "" },
+    { "key": "reservationId", "value": "" },
+    { "key": "rentalItemId", "value": "" },
+    { "key": "pickupInspectionId", "value": "" },
+    { "key": "returnInspectionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Pickup Inspection",
+      "item": [
+        {
+          "name": "1. Create Pickup Inspection",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rentalItemId\": \"{{rentalItemId}}\",\n  \"observedCondition\": \"Clean body, powers on normally, lens scratch-free\",\n  \"conditionNotes\": \"Battery 100% charged, includes hard case\",\n  \"missingAccessories\": \"None\",\n  \"remarks\": \"Handover verified at counter\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/pickup"
+          }
+        },
+        {
+          "name": "2. Retrieve Pickup Inspection",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/pickup?rentalItemId={{rentalItemId}}"
+          }
+        },
+        {
+          "name": "3. Upload Pickup Photo Evidence",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/{{pickupInspectionId}}/evidence?caption=Front%20handover%20view"
+          }
+        },
+        {
+          "name": "4. Complete Pickup Inspection",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/{{pickupInspectionId}}/complete"
+          }
+        },
+        {
+          "name": "5. Customer Pickup Acknowledgement",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Item condition matches handover photos\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/{{pickupInspectionId}}/acknowledge/customer"
+          }
+        },
+        {
+          "name": "6. Provider Pickup Acknowledgement",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Handover inspection confirmed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/{{pickupInspectionId}}/acknowledge/provider"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Return Inspection",
+      "item": [
+        {
+          "name": "7. Create Return Inspection",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rentalItemId\": \"{{rentalItemId}}\",\n  \"observedCondition\": \"Returned clean with light outdoor dust\",\n  \"conditionNotes\": \"All functions tested on return\",\n  \"missingAccessories\": \"None\",\n  \"remarks\": \"Ready for quality test\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/return"
+          }
+        },
+        {
+          "name": "8. Retrieve Return Inspection",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/return?rentalItemId={{rentalItemId}}"
+          }
+        },
+        {
+          "name": "9. Upload Return Photo Evidence",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/{{returnInspectionId}}/evidence?caption=Return%20condition%20view"
+          }
+        },
+        {
+          "name": "10. Complete Return Inspection",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/{{returnInspectionId}}/complete"
+          }
+        },
+        {
+          "name": "11. Customer Return Acknowledgement",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Return condition reviewed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/{{returnInspectionId}}/acknowledge/customer"
+          }
+        },
+        {
+          "name": "12. Provider Return Acknowledgement",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Return inspection confirmed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/{{returnInspectionId}}/acknowledge/provider"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security & Validation Tests",
+      "item": [
+        {
+          "name": "13. Unauthorized Access Test (Unrelated User -> 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{unrelatedToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/{{pickupInspectionId}}/evidence"
+          }
+        },
+        {
+          "name": "14. Invalid Request Test (Missing rentalItemId -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observedCondition\": \"Missing rentalItemId\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/inspections/pickup"
+          }
+        }
+      ]
+    }
+  ]
+}

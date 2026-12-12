@@ -12,6 +12,7 @@ import { ProviderOnboardingPage } from './pages/ProviderOnboardingPage'
 import { ProviderProfilePage } from './pages/ProviderProfilePage'
 import { ProviderReservationsPage } from './pages/ProviderReservationsPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { ReservationInspectionsPage } from './pages/ReservationInspectionsPage'
 import { RoleDashboardPage } from './pages/RoleDashboardPage'
 import { ShopManagementPage } from './pages/ShopManagementPage'
 import { PROVIDER_ROLE_CODES } from './types/provider'
@@ -120,6 +121,16 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={['SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN']}>
               <ProviderReservationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reservations/:reservationId/inspections"
+          element={
+            <ProtectedRoute
+              allowedRoles={['CUSTOMER', 'SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN']}
+            >
+              <ReservationInspectionsPage />
             </ProtectedRoute>
           }
         />

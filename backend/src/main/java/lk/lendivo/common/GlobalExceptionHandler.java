@@ -12,6 +12,12 @@ import lk.lendivo.identity.service.DuplicateEmailException;
 import lk.lendivo.identity.service.ForbiddenRoleRegistrationException;
 import lk.lendivo.identity.service.InvalidCredentialsException;
 import lk.lendivo.identity.service.InvalidRoleException;
+import lk.lendivo.inspection.exception.DuplicateAcknowledgementException;
+import lk.lendivo.inspection.exception.DuplicateInspectionException;
+import lk.lendivo.inspection.exception.InspectionAccessDeniedException;
+import lk.lendivo.inspection.exception.InspectionNotFoundException;
+import lk.lendivo.inspection.exception.InspectionValidationException;
+import lk.lendivo.inspection.exception.InvalidInspectionTransitionException;
 import lk.lendivo.marketplace.exception.MarketplaceItemNotFoundException;
 import lk.lendivo.marketplace.exception.MarketplaceValidationException;
 import lk.lendivo.reservation.exception.InsufficientAvailabilityException;
@@ -350,6 +356,62 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return build(HttpStatus.CONFLICT, "INVALID_RESERVATION_TRANSITION", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InspectionNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleInspectionNotFound(
+            InspectionNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "INSPECTION_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InspectionAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleInspectionAccessDenied(
+            InspectionAccessDeniedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "INSPECTION_ACCESS_DENIED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InspectionValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleInspectionValidation(
+            InspectionValidationException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        ex.getFieldErrors()
+                ));
+    }
+
+    @ExceptionHandler(DuplicateInspectionException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateInspection(
+            DuplicateInspectionException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "DUPLICATE_INSPECTION", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateAcknowledgementException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateAcknowledgement(
+            DuplicateAcknowledgementException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "DUPLICATE_ACKNOWLEDGEMENT", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidInspectionTransitionException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidInspectionTransition(
+            InvalidInspectionTransitionException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "INVALID_INSPECTION_TRANSITION", ex.getMessage(), request);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
