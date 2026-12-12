@@ -291,7 +291,13 @@ export function AvailabilityBookingPanel({ item }: AvailabilityBookingPanelProps
             <>
               <dl className="account-details">
                 <div>
-                  <dt>Estimated rental</dt>
+                  <dt>Rental duration</dt>
+                  <dd>
+                    {availability.rentalDays} day{availability.rentalDays === 1 ? '' : 's'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Rental subtotal</dt>
                   <dd>
                     {formatCurrency(availability.estimatedRentalAmount)} (
                     {formatCurrency(availability.unitRentalRate)} /{' '}
@@ -299,17 +305,48 @@ export function AvailabilityBookingPanel({ item }: AvailabilityBookingPanelProps
                     {availability.requestedQuantity})
                   </dd>
                 </div>
+                {availability.advanceAmountDue !== undefined && (
+                  <div>
+                    <dt>Advance due at reservation</dt>
+                    <dd>{formatCurrency(availability.advanceAmountDue)}</dd>
+                  </div>
+                )}
+                {availability.remainingPickupAmount !== undefined && (
+                  <div>
+                    <dt>Remaining due at pickup</dt>
+                    <dd>{formatCurrency(availability.remainingPickupAmount)}</dd>
+                  </div>
+                )}
                 <div>
-                  <dt>Refundable deposit</dt>
+                  <dt>Refundable security deposit</dt>
                   <dd>{formatCurrency(availability.estimatedDepositAmount)}</dd>
                 </div>
+                {availability.additionalChargesTotal !== undefined &&
+                  availability.additionalChargesTotal > 0 && (
+                    <div>
+                      <dt>
+                        Additional charges
+                        {availability.additionalChargeDescription
+                          ? ` (${availability.additionalChargeDescription})`
+                          : ''}
+                      </dt>
+                      <dd>{formatCurrency(availability.additionalChargesTotal)}</dd>
+                    </div>
+                  )}
                 <div>
-                  <dt>Estimated total</dt>
+                  <dt>Total estimated amount</dt>
                   <dd>
                     <strong>{formatCurrency(availability.estimatedTotalAmount)}</strong>
                   </dd>
                 </div>
               </dl>
+              {availability.lateFeeAmount !== undefined && availability.lateFeeAmount > 0 && (
+                <p className="field-hint">
+                  Late return fee policy: {formatCurrency(availability.lateFeeAmount)} per late{' '}
+                  {availability.lateFeeUnit === 'HOURLY' ? 'hour' : 'day'} (partial overdue periods
+                  rounded up).
+                </p>
+              )}
 
               {!isAuthenticated ? (
                 <div className="panel-actions">

@@ -9,10 +9,12 @@ import { LoginPage } from './pages/LoginPage'
 import { MarketplaceItemDetailPage } from './pages/MarketplaceItemDetailPage'
 import { MarketplacePage } from './pages/MarketplacePage'
 import { ProviderOnboardingPage } from './pages/ProviderOnboardingPage'
+import { ProviderPricingRulesPage } from './pages/ProviderPricingRulesPage'
 import { ProviderProfilePage } from './pages/ProviderProfilePage'
 import { ProviderReservationsPage } from './pages/ProviderReservationsPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ReservationInspectionsPage } from './pages/ReservationInspectionsPage'
+import { ReservationSettlementPage } from './pages/ReservationSettlementPage'
 import { RoleDashboardPage } from './pages/RoleDashboardPage'
 import { ShopManagementPage } from './pages/ShopManagementPage'
 import { PROVIDER_ROLE_CODES } from './types/provider'
@@ -125,12 +127,30 @@ function App() {
           }
         />
         <Route
+          path="/provider/pricing"
+          element={
+            <ProtectedRoute allowedRoles={['SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN']}>
+              <ProviderPricingRulesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/reservations/:reservationId/inspections"
           element={
             <ProtectedRoute
               allowedRoles={['CUSTOMER', 'SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN']}
             >
               <ReservationInspectionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reservations/:reservationId/settlement"
+          element={
+            <ProtectedRoute
+              allowedRoles={['CUSTOMER', 'SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN']}
+            >
+              <ReservationSettlementPage />
             </ProtectedRoute>
           }
         />

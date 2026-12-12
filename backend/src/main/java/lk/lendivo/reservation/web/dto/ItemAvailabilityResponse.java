@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 import lk.lendivo.catalogue.domain.RentalRateUnit;
+import lk.lendivo.pricing.domain.LateFeeUnit;
 
 public record ItemAvailabilityResponse(
         UUID itemId,
@@ -20,6 +21,12 @@ public record ItemAvailabilityResponse(
         BigDecimal depositPerUnit,
         BigDecimal estimatedRentalAmount,
         BigDecimal estimatedDepositAmount,
-        BigDecimal estimatedTotalAmount
+        BigDecimal estimatedTotalAmount,
+        BigDecimal advanceAmountDue,
+        BigDecimal remainingPickupAmount,
+        String additionalChargeDescription,
+        BigDecimal additionalChargesTotal,
+        BigDecimal lateFeeAmount,
+        LateFeeUnit lateFeeUnit
 ) {
 }

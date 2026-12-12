@@ -20,6 +20,11 @@ import lk.lendivo.inspection.exception.InspectionValidationException;
 import lk.lendivo.inspection.exception.InvalidInspectionTransitionException;
 import lk.lendivo.marketplace.exception.MarketplaceItemNotFoundException;
 import lk.lendivo.marketplace.exception.MarketplaceValidationException;
+import lk.lendivo.pricing.exception.PricingAccessDeniedException;
+import lk.lendivo.pricing.exception.PricingRuleNotFoundException;
+import lk.lendivo.pricing.exception.PricingValidationException;
+import lk.lendivo.pricing.exception.SettlementConflictException;
+import lk.lendivo.pricing.exception.SettlementNotFoundException;
 import lk.lendivo.reservation.exception.InsufficientAvailabilityException;
 import lk.lendivo.reservation.exception.InvalidReservationTransitionException;
 import lk.lendivo.reservation.exception.ReservationAccessDeniedException;
@@ -412,6 +417,54 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return build(HttpStatus.CONFLICT, "INVALID_INSPECTION_TRANSITION", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PricingRuleNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handlePricingRuleNotFound(
+            PricingRuleNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "PRICING_RULE_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(SettlementNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleSettlementNotFound(
+            SettlementNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "SETTLEMENT_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PricingAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handlePricingAccessDenied(
+            PricingAccessDeniedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "PRICING_ACCESS_DENIED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PricingValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handlePricingValidation(
+            PricingValidationException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        ex.getFieldErrors()
+                ));
+    }
+
+    @ExceptionHandler(SettlementConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleSettlementConflict(
+            SettlementConflictException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "SETTLEMENT_CONFLICT", ex.getMessage(), request);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)

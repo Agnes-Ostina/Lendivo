@@ -18,6 +18,7 @@ import lk.lendivo.identity.domain.RoleCode;
 import lk.lendivo.identity.domain.User;
 import lk.lendivo.identity.repository.UserRepository;
 import lk.lendivo.identity.security.AuthenticatedUserPrincipal;
+import lk.lendivo.pricing.service.RentalSettlementService;
 import lk.lendivo.provider.domain.ProviderProfile;
 import lk.lendivo.reservation.domain.Reservation;
 import lk.lendivo.reservation.domain.ReservationItem;
@@ -61,19 +62,22 @@ public class ReservationService {
     private final ReservationStatusHistoryRepository historyRepository;
     private final RentalItemRepository rentalItemRepository;
     private final UserRepository userRepository;
+    private final RentalSettlementService rentalSettlementService;
 
     public ReservationService(
             ReservationRepository reservationRepository,
             ReservationItemRepository reservationItemRepository,
             ReservationStatusHistoryRepository historyRepository,
             RentalItemRepository rentalItemRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            RentalSettlementService rentalSettlementService
     ) {
         this.reservationRepository = reservationRepository;
         this.reservationItemRepository = reservationItemRepository;
         this.historyRepository = historyRepository;
         this.rentalItemRepository = rentalItemRepository;
         this.userRepository = userRepository;
+        this.rentalSettlementService = rentalSettlementService;
     }
 
     @Transactional
@@ -249,6 +253,11 @@ public class ReservationService {
                         customer,
                         "Reservation created."
                 )
+        );
+
+        rentalSettlementService.createChargeBreakdownSnapshot(
+                savedReservation,
+                preparedLines.get(0).item().getRentalRateUnit()
         );
 
         return ReservationDetailResponse.from(
