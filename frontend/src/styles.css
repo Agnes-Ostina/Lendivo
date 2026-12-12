@@ -1722,6 +1722,10 @@ a {
   min-width: 180px;
 }
 
+.settlement-summary-panel {
+  margin-top: 20px;
+}
+
 @media (max-width: 960px) {
   .inspections-comparison-grid {
     grid-template-columns: 1fr;

@@ -25,6 +25,12 @@ export interface ItemAvailability {
   estimatedRentalAmount: number
   estimatedDepositAmount: number
   estimatedTotalAmount: number
+  advanceAmountDue?: number
+  remainingPickupAmount?: number
+  additionalChargeDescription?: string | null
+  additionalChargesTotal?: number
+  lateFeeAmount?: number
+  lateFeeUnit?: 'HOURLY' | 'DAILY'
 }
 
 export interface CreateReservationRequest {
