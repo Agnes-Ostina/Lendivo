@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ConfirmDialog } from './ConfirmDialog'
 import { formatCurrency, RENTAL_RATE_UNIT_SHORT } from '../types/catalogue'
 import { providerTypeLabel } from '../types/marketplace'
@@ -60,6 +61,12 @@ export function ReservationDetailPanel({
         </div>
 
         <div className="shop-detail-actions">
+          <Link
+            to={`/reservations/${detail.id}/inspections`}
+            className="btn btn-secondary btn-sm"
+          >
+            Condition inspections
+          </Link>
           {mode === 'provider' && nextStatus && nextActionLabel && onTransitionStatus && (
             <button
               type="button"

@@ -1660,8 +1660,77 @@ a {
   color: var(--muted);
 }
 
+/* Condition inspections & photo evidence */
+.baseline-reference-panel {
+  margin-bottom: 20px;
+  background: #fbfdfb;
+}
+
+.inspections-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.inspection-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.evidence-upload-bar {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.evidence-upload-bar .field-input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.ack-grid {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ack-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  background: #f8fbf9;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ack-action-row {
+  margin-top: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ack-action-row .field-input {
+  flex: 1;
+  min-width: 180px;
+}
+
+@media (max-width: 960px) {
+  .inspections-comparison-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
-  .booking-inputs-grid {
+  .booking-inputs-grid,
+  .ack-grid {
     grid-template-columns: 1fr;
   }
 }
