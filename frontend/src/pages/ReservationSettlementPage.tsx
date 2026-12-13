@@ -247,12 +247,20 @@ export function ReservationSettlementPage() {
           </p>
         </div>
 
-        <Link
-          to={`/reservations/${reservation.id}/inspections`}
-          className="btn btn-secondary btn-sm"
-        >
-          Review condition inspections
-        </Link>
+        <div className="shop-detail-actions">
+          <Link
+            to={`/reservations/${reservation.id}/inspections`}
+            className="btn btn-secondary btn-sm"
+          >
+            Review condition inspections
+          </Link>
+          <Link
+            to={`/reservations/${reservation.id}/payments`}
+            className="btn btn-primary btn-sm"
+          >
+            Payments &amp; transactions
+          </Link>
+        </div>
       </div>
 
       {feedback && (

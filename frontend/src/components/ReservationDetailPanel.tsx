@@ -73,6 +73,12 @@ export function ReservationDetailPanel({
           >
             Pricing &amp; settlement
           </Link>
+          <Link
+            to={`/reservations/${detail.id}/payments`}
+            className="btn btn-secondary btn-sm"
+          >
+            Payments
+          </Link>
           {mode === 'provider' && nextStatus && nextActionLabel && onTransitionStatus && (
             <button
               type="button"

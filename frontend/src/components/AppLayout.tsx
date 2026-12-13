@@ -119,6 +119,12 @@ export function AppLayout() {
                     >
                       Pricing Rules
                     </NavLink>
+                    <NavLink
+                      to="/provider/payments"
+                      className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                    >
+                      Payments
+                    </NavLink>
                   </>
                 )}
                 {showCustomerReservationsNav && (
