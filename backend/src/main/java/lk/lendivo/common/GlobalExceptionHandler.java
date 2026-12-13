@@ -43,6 +43,12 @@ import lk.lendivo.provider.exception.ProviderOwnershipException;
 import lk.lendivo.provider.exception.ProviderProfileNotFoundException;
 import lk.lendivo.provider.exception.ProviderRoleMismatchException;
 import lk.lendivo.provider.exception.ProviderValidationException;
+import lk.lendivo.relocation.exception.RelocationAccessDeniedException;
+import lk.lendivo.relocation.exception.RelocationConflictException;
+import lk.lendivo.relocation.exception.RelocationImageNotFoundException;
+import lk.lendivo.relocation.exception.RelocationOfferNotFoundException;
+import lk.lendivo.relocation.exception.RelocationSubmissionNotFoundException;
+import lk.lendivo.relocation.exception.RelocationValidationException;
 import lk.lendivo.shop.exception.DuplicateShopException;
 import lk.lendivo.shop.exception.DuplicateShopLocationException;
 import lk.lendivo.shop.exception.ShopAccessDeniedException;
@@ -527,6 +533,62 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return build(ex.getStatus(), ex.getErrorCode(), ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(RelocationSubmissionNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleRelocationSubmissionNotFound(
+            RelocationSubmissionNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "RELOCATION_SUBMISSION_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(RelocationOfferNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleRelocationOfferNotFound(
+            RelocationOfferNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "RELOCATION_OFFER_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(RelocationImageNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleRelocationImageNotFound(
+            RelocationImageNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "RELOCATION_IMAGE_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(RelocationAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleRelocationAccessDenied(
+            RelocationAccessDeniedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "RELOCATION_ACCESS_DENIED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(RelocationValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleRelocationValidation(
+            RelocationValidationException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        ex.getFieldErrors()
+                ));
+    }
+
+    @ExceptionHandler(RelocationConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleRelocationConflict(
+            RelocationConflictException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "RELOCATION_CONFLICT", ex.getMessage(), request);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)

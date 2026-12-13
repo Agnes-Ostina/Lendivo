@@ -1802,6 +1802,21 @@ a {
   font-size: 14px;
 }
 
+.relocation-preview-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.relocation-preview-img {
+  width: 84px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
 @media (max-width: 640px) {
   .hero-card,
   .auth-card,

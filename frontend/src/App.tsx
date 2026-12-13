@@ -15,11 +15,13 @@ import { ProviderPricingRulesPage } from './pages/ProviderPricingRulesPage'
 import { ProviderProfilePage } from './pages/ProviderProfilePage'
 import { ProviderReservationsPage } from './pages/ProviderReservationsPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { RelocationSellerPage } from './pages/RelocationSellerPage'
 import { ReservationInspectionsPage } from './pages/ReservationInspectionsPage'
 import { ReservationPaymentsPage } from './pages/ReservationPaymentsPage'
 import { ReservationSettlementPage } from './pages/ReservationSettlementPage'
 import { RoleDashboardPage } from './pages/RoleDashboardPage'
 import { ShopManagementPage } from './pages/ShopManagementPage'
+import { ShopRelocationReviewPage } from './pages/ShopRelocationReviewPage'
 import { PROVIDER_ROLE_CODES } from './types/provider'
 
 function App() {
@@ -104,6 +106,22 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={['SHOP_OWNER', 'ADMIN']}>
               <ShopManagementPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/shops/relocation-reviews"
+          element={
+            <ProtectedRoute allowedRoles={['SHOP_OWNER', 'ADMIN']}>
+              <ShopRelocationReviewPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/relocation/submissions"
+          element={
+            <ProtectedRoute allowedRoles={['RELOCATION_SELLER']}>
+              <RelocationSellerPage />
             </ProtectedRoute>
           }
         />

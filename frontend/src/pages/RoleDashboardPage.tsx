@@ -134,9 +134,14 @@ export function RoleDashboardPage({ role }: RoleDashboardPageProps) {
               </Link>
             )}
             {(role === 'SHOP_OWNER' || role === 'ADMIN') && (
-              <Link to="/shops" className="btn btn-secondary">
-                {role === 'SHOP_OWNER' ? 'Manage rental shops' : 'View rental shops'}
-              </Link>
+              <>
+                <Link to="/shops" className="btn btn-secondary">
+                  {role === 'SHOP_OWNER' ? 'Manage rental shops' : 'View rental shops'}
+                </Link>
+                <Link to="/shops/relocation-reviews" className="btn btn-secondary">
+                  Relocation shop reviews
+                </Link>
+              </>
             )}
             {(role === 'SHOP_OWNER' || role === 'INDIVIDUAL_LENDER' || role === 'ADMIN') && (
               <>
@@ -157,6 +162,11 @@ export function RoleDashboardPage({ role }: RoleDashboardPageProps) {
             {role === 'CUSTOMER' && (
               <Link to="/reservations" className="btn btn-secondary">
                 My reservations
+              </Link>
+            )}
+            {role === 'RELOCATION_SELLER' && (
+              <Link to="/relocation/submissions" className="btn btn-secondary">
+                Sell household items to shops
               </Link>
             )}
             <Link to="/marketplace" className="btn btn-secondary">
