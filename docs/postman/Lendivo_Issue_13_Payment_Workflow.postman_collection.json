@@ -1,0 +1,211 @@
+{
+  "info": {
+    "name": "Lendivo - Issue #13 Payment Workflow & Transaction Records",
+    "_postman_id": "a13b9c40-1313-4d2e-9f13-lendivo00013",
+    "description": "Postman v2.1 collection for Lendivo Issue #13: provider payment method settings, PayHere Sandbox online initiation, server-to-server notify callback verification & idempotency, pay-at-shop selection & authorized/unauthorized confirmation, and transaction history. Populate variables locally; never commit real tokens or merchant secrets.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "customerToken", "value": "" },
+    { "key": "providerToken", "value": "" },
+    { "key": "otherProviderToken", "value": "" },
+    { "key": "reservationId", "value": "" },
+    { "key": "paymentId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "payhereMerchantId", "value": "" },
+    { "key": "payhereValidMd5Sig", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Provider Payment Settings",
+      "item": [
+        {
+          "name": "Get Provider Payment Settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/provider/payment-settings"
+          }
+        },
+        {
+          "name": "Enable Online + Pay-at-Shop",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"onlinePaymentEnabled\": true,\n  \"payAtShopEnabled\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/provider/payment-settings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Customer Payment Initiation & Status",
+      "item": [
+        {
+          "name": "Initiate Online PayHere Sandbox Advance Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": \"{{reservationId}}\",\n  \"paymentPurpose\": \"ADVANCE_PAYMENT\",\n  \"paymentMethod\": \"PAYHERE_ONLINE\",\n  \"currency\": \"LKR\"\n}"
+            },
+            "url": "{{baseUrl}}/api/payments/initiate"
+          }
+        },
+        {
+          "name": "Select Pay-at-Shop for Advance Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": \"{{reservationId}}\",\n  \"paymentPurpose\": \"ADVANCE_PAYMENT\",\n  \"paymentMethod\": \"PAY_AT_SHOP\",\n  \"currency\": \"LKR\"\n}"
+            },
+            "url": "{{baseUrl}}/api/payments/initiate"
+          }
+        },
+        {
+          "name": "Get Reservation Payment Summary & History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/payments"
+          }
+        },
+        {
+          "name": "Get Single Payment Transaction Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/payments/{{paymentId}}"
+          }
+        },
+        {
+          "name": "List Customer Payment History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/payments/customer/history"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Physical Pay-at-Shop Confirmation & Provider History",
+      "item": [
+        {
+          "name": "Confirm Physical Payment (Authorized Owning Provider)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"{{paymentId}}\",\n  \"confirmedAmount\": 1800.00,\n  \"currency\": \"LKR\",\n  \"receiptReference\": \"RCP-2026-001\",\n  \"notes\": \"Cash received at shop counter\"\n}"
+            },
+            "url": "{{baseUrl}}/api/payments/pay-at-shop/confirm"
+          }
+        },
+        {
+          "name": "Confirm Physical Payment (Unauthorized Provider - Expect 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{otherProviderToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"{{paymentId}}\",\n  \"confirmedAmount\": 1800.00,\n  \"currency\": \"LKR\",\n  \"receiptReference\": \"RCP-UNAUTH\"\n}"
+            },
+            "url": "{{baseUrl}}/api/payments/pay-at-shop/confirm"
+          }
+        },
+        {
+          "name": "List Provider Payment History (Pending Physical Filter)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/payments/provider/history?status=PENDING&paymentMethod=PAY_AT_SHOP"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. PayHere Server-to-Server Callback Verification",
+      "item": [
+        {
+          "name": "PayHere Notify - Invalid Signature (Expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "merchant_id", "value": "{{payhereMerchantId}}" },
+                { "key": "order_id", "value": "{{orderId}}" },
+                { "key": "payment_id", "value": "PH-TEST-INVALID" },
+                { "key": "payhere_amount", "value": "1800.00" },
+                { "key": "payhere_currency", "value": "LKR" },
+                { "key": "status_code", "value": "2" },
+                { "key": "md5sig", "value": "TAMPERED_SIGNATURE_VALUE" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/payments/payhere/notify"
+          }
+        },
+        {
+          "name": "PayHere Notify - Verified Success Callback (Re-run to test idempotency)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "merchant_id", "value": "{{payhereMerchantId}}" },
+                { "key": "order_id", "value": "{{orderId}}" },
+                { "key": "payment_id", "value": "PH-SANDBOX-320001" },
+                { "key": "payhere_amount", "value": "1800.00" },
+                { "key": "payhere_currency", "value": "LKR" },
+                { "key": "status_code", "value": "2" },
+                { "key": "md5sig", "value": "{{payhereValidMd5Sig}}" },
+                { "key": "status_message", "value": "Successfully received the Visa payment" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/payments/payhere/notify"
+          }
+        }
+      ]
+    }
+  ]
+}

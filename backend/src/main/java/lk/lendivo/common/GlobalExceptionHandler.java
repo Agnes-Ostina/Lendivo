@@ -20,6 +20,12 @@ import lk.lendivo.inspection.exception.InspectionValidationException;
 import lk.lendivo.inspection.exception.InvalidInspectionTransitionException;
 import lk.lendivo.marketplace.exception.MarketplaceItemNotFoundException;
 import lk.lendivo.marketplace.exception.MarketplaceValidationException;
+import lk.lendivo.payment.exception.PaymentAccessDeniedException;
+import lk.lendivo.payment.exception.PaymentCallbackRejectedException;
+import lk.lendivo.payment.exception.PaymentConflictException;
+import lk.lendivo.payment.exception.PaymentGatewayConfigurationException;
+import lk.lendivo.payment.exception.PaymentNotFoundException;
+import lk.lendivo.payment.exception.PaymentValidationException;
 import lk.lendivo.pricing.exception.PricingAccessDeniedException;
 import lk.lendivo.pricing.exception.PricingRuleNotFoundException;
 import lk.lendivo.pricing.exception.PricingValidationException;
@@ -465,6 +471,62 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return build(HttpStatus.CONFLICT, "SETTLEMENT_CONFLICT", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PaymentNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handlePaymentNotFound(
+            PaymentNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "PAYMENT_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PaymentAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handlePaymentAccessDenied(
+            PaymentAccessDeniedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "PAYMENT_ACCESS_DENIED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PaymentValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handlePaymentValidation(
+            PaymentValidationException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        ex.getFieldErrors()
+                ));
+    }
+
+    @ExceptionHandler(PaymentConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handlePaymentConflict(
+            PaymentConflictException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "PAYMENT_CONFLICT", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PaymentGatewayConfigurationException.class)
+    public ResponseEntity<ApiErrorResponse> handlePaymentGatewayConfiguration(
+            PaymentGatewayConfigurationException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "PAYMENT_GATEWAY_NOT_CONFIGURED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PaymentCallbackRejectedException.class)
+    public ResponseEntity<ApiErrorResponse> handlePaymentCallbackRejected(
+            PaymentCallbackRejectedException ex,
+            HttpServletRequest request
+    ) {
+        return build(ex.getStatus(), ex.getErrorCode(), ex.getMessage(), request);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)

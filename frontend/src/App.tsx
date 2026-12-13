@@ -8,12 +8,15 @@ import { InventoryManagementPage } from './pages/InventoryManagementPage'
 import { LoginPage } from './pages/LoginPage'
 import { MarketplaceItemDetailPage } from './pages/MarketplaceItemDetailPage'
 import { MarketplacePage } from './pages/MarketplacePage'
+import { PaymentReturnPage } from './pages/PaymentReturnPage'
 import { ProviderOnboardingPage } from './pages/ProviderOnboardingPage'
+import { ProviderPaymentsPage } from './pages/ProviderPaymentsPage'
 import { ProviderPricingRulesPage } from './pages/ProviderPricingRulesPage'
 import { ProviderProfilePage } from './pages/ProviderProfilePage'
 import { ProviderReservationsPage } from './pages/ProviderReservationsPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ReservationInspectionsPage } from './pages/ReservationInspectionsPage'
+import { ReservationPaymentsPage } from './pages/ReservationPaymentsPage'
 import { ReservationSettlementPage } from './pages/ReservationSettlementPage'
 import { RoleDashboardPage } from './pages/RoleDashboardPage'
 import { ShopManagementPage } from './pages/ShopManagementPage'
@@ -28,6 +31,8 @@ function App() {
         <Route path="/marketplace/items/:itemId" element={<MarketplaceItemDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/payments/return" element={<PaymentReturnPage mode="return" />} />
+        <Route path="/payments/cancel" element={<PaymentReturnPage mode="cancel" />} />
         <Route
           path="/forbidden"
           element={
@@ -135,6 +140,14 @@ function App() {
           }
         />
         <Route
+          path="/provider/payments"
+          element={
+            <ProtectedRoute allowedRoles={['SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN']}>
+              <ProviderPaymentsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/reservations/:reservationId/inspections"
           element={
             <ProtectedRoute
@@ -151,6 +164,16 @@ function App() {
               allowedRoles={['CUSTOMER', 'SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN']}
             >
               <ReservationSettlementPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reservations/:reservationId/payments"
+          element={
+            <ProtectedRoute
+              allowedRoles={['CUSTOMER', 'SHOP_OWNER', 'INDIVIDUAL_LENDER', 'ADMIN']}
+            >
+              <ReservationPaymentsPage />
             </ProtectedRoute>
           }
         />

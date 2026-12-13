@@ -57,3 +57,14 @@ lendivo:
       region: ${S3_REGION:us-east-1}
       presigned-url-expiration-seconds: ${S3_PRESIGNED_EXPIRATION_SECONDS:900}
       max-image-size-bytes: ${MAX_IMAGE_SIZE_BYTES:5242880}
+  payment:
+    default-currency: ${PAYMENT_DEFAULT_CURRENCY:LKR}
+    payhere:
+      # Sandbox mode is required for Issue #13; never configure live merchant credentials here.
+      sandbox: ${PAYHERE_SANDBOX:true}
+      merchant-id: ${PAYHERE_MERCHANT_ID:}
+      merchant-secret: ${PAYHERE_MERCHANT_SECRET:}
+      checkout-url: ${PAYHERE_CHECKOUT_URL:https://sandbox.payhere.lk/pay/checkout}
+      notify-url: ${PAYHERE_NOTIFY_URL:http://localhost:8080/api/payments/payhere/notify}
+      return-url: ${PAYHERE_RETURN_URL:http://localhost:5173/payments/return}
+      cancel-url: ${PAYHERE_CANCEL_URL:http://localhost:5173/payments/cancel}

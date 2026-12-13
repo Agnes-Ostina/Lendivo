@@ -149,6 +149,9 @@ export function RoleDashboardPage({ role }: RoleDashboardPageProps) {
                 <Link to="/provider/pricing" className="btn btn-secondary">
                   {role === 'ADMIN' ? 'View pricing rules' : 'Manage pricing rules'}
                 </Link>
+                <Link to="/provider/payments" className="btn btn-secondary">
+                  {role === 'ADMIN' ? 'View payments' : 'Manage payments'}
+                </Link>
               </>
             )}
             {role === 'CUSTOMER' && (
