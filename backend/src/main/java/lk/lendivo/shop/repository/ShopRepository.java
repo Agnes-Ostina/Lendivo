@@ -20,6 +20,23 @@ public interface ShopRepository extends JpaRepository<Shop, UUID> {
     @EntityGraph(attributePaths = {"providerProfile", "providerProfile.user"})
     Optional<Shop> findWithOwnerById(UUID id);
 
+    @EntityGraph(attributePaths = {"providerProfile", "providerProfile.user"})
+    @Query("""
+            select s from Shop s
+            where s.status = lk.lendivo.shop.domain.ShopStatus.ACTIVE
+              and s.providerProfile.verificationStatus = lk.lendivo.provider.domain.VerificationStatus.APPROVED
+            order by s.name asc
+            """)
+    List<Shop> findAllParticipatingRelocationShops();
+
+    @EntityGraph(attributePaths = {"providerProfile", "providerProfile.user"})
+    @Query("""
+            select s from Shop s
+            where s.providerProfile.user.id = :userId
+            order by s.createdAt desc
+            """)
+    List<Shop> findAllByOwnerUserId(@Param("userId") UUID userId);
+
     @Query("""
             select count(s) > 0 from Shop s
             where s.providerProfile.id = :providerProfileId

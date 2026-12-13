@@ -1,0 +1,233 @@
+{
+  "info": {
+    "name": "Lendivo - Issue #14 Relocation Sell-to-Shop Workflow",
+    "_postman_id": "b14c9d40-1414-4e2f-8a14-lendivo00014",
+    "description": "Postman v2.1 collection for Lendivo Issue #14: participating shops, seller submission lifecycle, Silo photo uploads, shop review & info requests, offer negotiation, explicit shop acceptance, authorized DRAFT inventory conversion, and unauthorized access checks. Populate tokens/IDs locally; never commit secrets.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "sellerToken", "value": "" },
+    { "key": "otherSellerToken", "value": "" },
+    { "key": "shopOwnerToken", "value": "" },
+    { "key": "otherShopOwnerToken", "value": "" },
+    { "key": "assignedShopId", "value": "" },
+    { "key": "categoryId", "value": "1" },
+    { "key": "submissionId", "value": "" },
+    { "key": "offerId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Discovery & Seller Submission",
+      "item": [
+        {
+          "name": "List Participating Shops",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }],
+            "url": "{{baseUrl}}/api/relocation/participating-shops"
+          }
+        },
+        {
+          "name": "Create Relocation Submission",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{sellerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignedShopId\": \"{{assignedShopId}}\",\n  \"categoryId\": {{categoryId}},\n  \"itemTitle\": \"LG Inverter Double-Door Refrigerator\",\n  \"itemDescription\": \"Well-maintained 310L refrigerator, relocating overseas.\",\n  \"brandOrModel\": \"LG GN-B312SLCB\",\n  \"itemCondition\": \"LIKE_NEW\",\n  \"existingDefects\": \"Minor side panel scratch\",\n  \"conditionNotes\": \"All shelves intact\",\n  \"expectedSellingPrice\": 45000.00,\n  \"contactName\": \"Kavindi Silva\",\n  \"contactPhone\": \"+94771234567\",\n  \"preferredContactMethod\": \"WHATSAPP\",\n  \"collectionAddress\": \"14 Barnes Place, Colombo 07\",\n  \"collectionCity\": \"Colombo\",\n  \"collectionInstructions\": \"Weekdays after 5 PM\",\n  \"additionalNotes\": \"Moving end of month\"\n}"
+            },
+            "url": "{{baseUrl}}/api/relocation/submissions"
+          }
+        },
+        {
+          "name": "List Seller Submissions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }],
+            "url": "{{baseUrl}}/api/relocation/submissions/my"
+          }
+        },
+        {
+          "name": "View Submission Details & Status History (Seller)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }],
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}"
+          }
+        },
+        {
+          "name": "Upload Item Photographs (Multipart)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "files", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}/images"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Shop Review, Info Request & Offers",
+      "item": [
+        {
+          "name": "List Assigned Shop Submissions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{shopOwnerToken}}" }],
+            "url": "{{baseUrl}}/api/relocation/shop/submissions"
+          }
+        },
+        {
+          "name": "View Submission as Assigned Shop",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{shopOwnerToken}}" }],
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}"
+          }
+        },
+        {
+          "name": "Start Shop Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{shopOwnerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Reviewing photos and condition\"\n}" },
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}/start-review"
+          }
+        },
+        {
+          "name": "Request Additional Information",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{shopOwnerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Please confirm purchase year and warranty status\"\n}" },
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}/request-info"
+          }
+        },
+        {
+          "name": "Seller Responds to Info Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{sellerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"responseMessage\": \"Purchased in 2024 with valid LG warranty\"\n}" },
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}/respond-info"
+          }
+        },
+        {
+          "name": "Create Shop Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{shopOwnerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"offerAmount\": 41000.00,\n  \"offerNotes\": \"Includes free pickup from Colombo 07\"\n}"
+            },
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}/offers"
+          }
+        },
+        {
+          "name": "Seller Accepts Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{sellerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"responseNote\": \"Accepted; ready for collection\"\n}" },
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}/offers/{{offerId}}/accept"
+          }
+        },
+        {
+          "name": "Seller Declines Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{sellerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"responseNote\": \"Hoping for closer to expected price\"\n}" },
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}/offers/{{offerId}}/decline"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Decisions, Inventory Conversion & Security",
+      "item": [
+        {
+          "name": "Explicit Shop Acceptance",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{shopOwnerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Acquisition confirmed by shop owner\"\n}" },
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}/shop-accept"
+          }
+        },
+        {
+          "name": "Reject Submission",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{shopOwnerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Outside current shop inventory needs\"\n}" },
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}/reject"
+          }
+        },
+        {
+          "name": "Convert SHOP_ACCEPTED Submission to DRAFT Inventory",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{shopOwnerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rentalRate\": 2500.00,\n  \"rentalRateUnit\": \"DAILY\",\n  \"refundableDeposit\": 5000.00,\n  \"totalQuantity\": 1,\n  \"conversionNote\": \"Added to Colombo warehouse draft catalogue\"\n}"
+            },
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}/convert-to-inventory"
+          }
+        },
+        {
+          "name": "Unauthorized Seller Access Attempt (Expect 403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{otherSellerToken}}" }],
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}"
+          }
+        },
+        {
+          "name": "Unauthorized Shop Access Attempt (Expect 403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{otherShopOwnerToken}}" }],
+            "url": "{{baseUrl}}/api/relocation/submissions/{{submissionId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

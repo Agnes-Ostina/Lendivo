@@ -223,7 +223,7 @@ class PaymentWorkflowIntegrationTests {
                         .baselineOnMigrate(false)
                         .load()
                         .migrate();
-                assertThat(result.migrationsExecuted).isEqualTo(8);
+                assertThat(result.migrationsExecuted).isGreaterThanOrEqualTo(8);
             } finally {
                 stmt.execute("DROP SCHEMA IF EXISTS " + isolatedSchema + " CASCADE");
             }

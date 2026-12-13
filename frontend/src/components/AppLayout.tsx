@@ -18,6 +18,7 @@ export function AppLayout() {
       user.roles.includes('ADMIN')
     : false
   const showCustomerReservationsNav = user ? user.roles.includes('CUSTOMER') : false
+  const showRelocationSellerNav = user ? user.roles.includes('RELOCATION_SELLER') : false
 
   const handleLogout = () => {
     logout('You have been signed out.')
@@ -92,12 +93,20 @@ export function AppLayout() {
                   </NavLink>
                 )}
                 {showShopsNav && (
-                  <NavLink
-                    to="/shops"
-                    className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-                  >
-                    Shops
-                  </NavLink>
+                  <>
+                    <NavLink
+                      to="/shops"
+                      className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                    >
+                      Shops
+                    </NavLink>
+                    <NavLink
+                      to="/shops/relocation-reviews"
+                      className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                    >
+                      Relocation Reviews
+                    </NavLink>
+                  </>
                 )}
                 {showInventoryNav && (
                   <>
@@ -133,6 +142,14 @@ export function AppLayout() {
                     className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
                   >
                     My Reservations
+                  </NavLink>
+                )}
+                {showRelocationSellerNav && (
+                  <NavLink
+                    to="/relocation/submissions"
+                    className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                  >
+                    Sell to Shops
                   </NavLink>
                 )}
                 <div className="nav-user">
