@@ -41,6 +41,7 @@ import lk.lendivo.reservation.domain.ReservationStatus;
 import lk.lendivo.reservation.exception.ReservationNotFoundException;
 import lk.lendivo.reservation.repository.ReservationItemRepository;
 import lk.lendivo.reservation.repository.ReservationRepository;
+import lk.lendivo.notification.service.WorkflowNotificationPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,6 +61,7 @@ public class RentalSettlementService {
     private final LateFeeCalculator lateFeeCalculator;
     private final SettlementCalculator settlementCalculator;
     private final UserRepository userRepository;
+    private final WorkflowNotificationPublisher notificationPublisher;
 
     public RentalSettlementService(
             ReservationRepository reservationRepository,
@@ -72,7 +74,8 @@ public class RentalSettlementService {
             RentalPricingCalculator pricingCalculator,
             LateFeeCalculator lateFeeCalculator,
             SettlementCalculator settlementCalculator,
-            UserRepository userRepository
+            UserRepository userRepository,
+            WorkflowNotificationPublisher notificationPublisher
     ) {
         this.reservationRepository = reservationRepository;
         this.reservationItemRepository = reservationItemRepository;
@@ -85,6 +88,7 @@ public class RentalSettlementService {
         this.lateFeeCalculator = lateFeeCalculator;
         this.settlementCalculator = settlementCalculator;
         this.userRepository = userRepository;
+        this.notificationPublisher = notificationPublisher;
     }
 
     /**
@@ -294,11 +298,15 @@ public class RentalSettlementService {
                 actor
         );
 
-        if (request != null && Boolean.TRUE.equals(request.finalizeSettlement())) {
+        boolean finalizedNow = request != null && Boolean.TRUE.equals(request.finalizeSettlement());
+        if (finalizedNow) {
             settlement.finalizeSettlement(actor);
         }
 
         RentalSettlement saved = settlementRepository.saveAndFlush(settlement);
+        if (finalizedNow && saved.isFinalized()) {
+            notificationPublisher.notifySettlementFinalized(saved);
+        }
         return toSettlementResponse(saved);
     }
 

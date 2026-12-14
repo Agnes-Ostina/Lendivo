@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import lk.lendivo.common.ApiErrorResponse;
+import lk.lendivo.notification.config.NotificationProperties;
 import lk.lendivo.payment.config.PaymentProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -34,7 +35,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@EnableConfigurationProperties({JwtProperties.class, PaymentProperties.class})
+@EnableConfigurationProperties({JwtProperties.class, PaymentProperties.class, NotificationProperties.class})
 public class SecurityConfig {
 
     @Bean

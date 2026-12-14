@@ -9,6 +9,7 @@ import { InventoryManagementPage } from './pages/InventoryManagementPage'
 import { LoginPage } from './pages/LoginPage'
 import { MarketplaceItemDetailPage } from './pages/MarketplaceItemDetailPage'
 import { MarketplacePage } from './pages/MarketplacePage'
+import { NotificationsPage } from './pages/NotificationsPage'
 import { PaymentReturnPage } from './pages/PaymentReturnPage'
 import { ProviderOnboardingPage } from './pages/ProviderOnboardingPage'
 import { ProviderPaymentsPage } from './pages/ProviderPaymentsPage'
@@ -25,10 +26,14 @@ import { ShopManagementPage } from './pages/ShopManagementPage'
 import { ShopRelocationReviewPage } from './pages/ShopRelocationReviewPage'
 import { PROVIDER_ROLE_CODES } from './types/provider'
 
-function App() {
+interface AppProps {
+  enableNotificationPolling?: boolean
+}
+
+function App({ enableNotificationPolling }: AppProps = {}) {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
+      <Route element={<AppLayout enableNotificationPolling={enableNotificationPolling} />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/marketplace" element={<MarketplacePage />} />
         <Route path="/marketplace/items/:itemId" element={<MarketplaceItemDetailPage />} />
@@ -41,6 +46,14 @@ function App() {
           element={
             <ProtectedRoute>
               <ForbiddenPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <NotificationsPage />
             </ProtectedRoute>
           }
         />

@@ -36,6 +36,21 @@ spring:
     multipart:
       max-file-size: 6MB
       max-request-size: 12MB
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS_ENABLE:true}
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
 lendivo:
   security:
@@ -68,3 +83,16 @@ lendivo:
       notify-url: ${PAYHERE_NOTIFY_URL:http://localhost:8080/api/payments/payhere/notify}
       return-url: ${PAYHERE_RETURN_URL:http://localhost:5173/payments/return}
       cancel-url: ${PAYHERE_CANCEL_URL:http://localhost:5173/payments/cancel}
+  notifications:
+    mail:
+      enabled: ${MAIL_ENABLED:false}
+      from: ${MAIL_FROM:no-reply@lendivo.local}
+      app-base-url: ${APP_BASE_URL:http://localhost:5173}
+      max-retry-attempts: ${NOTIFICATION_MAIL_MAX_RETRIES:3}
+    reminders:
+      pickup-days-before: ${NOTIFICATION_PICKUP_REMINDER_DAYS:1}
+      return-days-before: ${NOTIFICATION_RETURN_REMINDER_DAYS:1}
+    scheduler:
+      enabled: ${NOTIFICATION_SCHEDULER_ENABLED:true}
+      reminder-cron: ${NOTIFICATION_REMINDER_CRON:0 0 8 * * *}
+      email-retry-fixed-delay-ms: ${NOTIFICATION_EMAIL_RETRY_MS:300000}

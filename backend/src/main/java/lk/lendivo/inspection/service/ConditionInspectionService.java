@@ -45,6 +45,7 @@ import lk.lendivo.reservation.repository.ReservationItemRepository;
 import lk.lendivo.reservation.repository.ReservationRepository;
 import lk.lendivo.storage.ObjectStorageService;
 import lk.lendivo.storage.StorageProperties;
+import lk.lendivo.notification.service.WorkflowNotificationPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -74,6 +75,7 @@ public class ConditionInspectionService {
     private final UserRepository userRepository;
     private final ObjectStorageService objectStorageService;
     private final StorageProperties storageProperties;
+    private final WorkflowNotificationPublisher notificationPublisher;
 
     public ConditionInspectionService(
             ConditionInspectionRepository inspectionRepository,
@@ -85,7 +87,8 @@ public class ConditionInspectionService {
             RentalItemImageRepository rentalItemImageRepository,
             UserRepository userRepository,
             ObjectStorageService objectStorageService,
-            StorageProperties storageProperties
+            StorageProperties storageProperties,
+            WorkflowNotificationPublisher notificationPublisher
     ) {
         this.inspectionRepository = inspectionRepository;
         this.evidenceRepository = evidenceRepository;
@@ -97,6 +100,7 @@ public class ConditionInspectionService {
         this.userRepository = userRepository;
         this.objectStorageService = objectStorageService;
         this.storageProperties = storageProperties;
+        this.notificationPublisher = notificationPublisher;
     }
 
     @Transactional
@@ -409,6 +413,7 @@ public class ConditionInspectionService {
 
         String note = request == null ? null : normalizeOptional(request.note());
         acknowledgementRepository.saveAndFlush(new InspectionAcknowledgement(inspection, party, actor, note));
+        notificationPublisher.notifyInspectionAcknowledged(inspection, party);
         return toDetailedResponse(inspection);
     }
 

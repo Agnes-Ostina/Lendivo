@@ -58,6 +58,7 @@ import lk.lendivo.reservation.domain.ReservationStatus;
 import lk.lendivo.reservation.repository.ReservationRepository;
 import lk.lendivo.reservation.service.ReservationService;
 import lk.lendivo.reservation.web.dto.ReservationDetailResponse;
+import lk.lendivo.notification.service.WorkflowNotificationPublisher;
 import lk.lendivo.shop.repository.ShopRepository;
 import lk.lendivo.storage.ObjectStorageService;
 import org.springframework.data.domain.Page;
@@ -86,6 +87,7 @@ public class AdminPlatformService {
     private final PaymentWorkflowService paymentWorkflowService;
     private final ObjectStorageService objectStorageService;
     private final AdminAuditService auditService;
+    private final WorkflowNotificationPublisher notificationPublisher;
 
     public AdminPlatformService(
             UserRepository userRepository,
@@ -99,7 +101,8 @@ public class AdminPlatformService {
             ReservationService reservationService,
             PaymentWorkflowService paymentWorkflowService,
             ObjectStorageService objectStorageService,
-            AdminAuditService auditService
+            AdminAuditService auditService,
+            WorkflowNotificationPublisher notificationPublisher
     ) {
         this.userRepository = userRepository;
         this.providerProfileRepository = providerProfileRepository;
@@ -113,6 +116,7 @@ public class AdminPlatformService {
         this.paymentWorkflowService = paymentWorkflowService;
         this.objectStorageService = objectStorageService;
         this.auditService = auditService;
+        this.notificationPublisher = notificationPublisher;
     }
 
     // ==================== DASHBOARD SUMMARY ====================
@@ -394,6 +398,8 @@ public class AdminPlatformService {
                 "Approved " + saved.getProviderType() + " provider \"" + saved.getDisplayName() + "\""
         );
 
+        notificationPublisher.notifyProviderApproved(saved, note);
+
         int shopCount = shopRepository.findAllByProviderProfileIdOrderByCreatedAtDesc(saved.getId()).size();
         return AdminProviderDetailResponse.from(saved, shopCount);
     }
@@ -442,6 +448,8 @@ public class AdminPlatformService {
                 reason,
                 "Rejected " + saved.getProviderType() + " provider \"" + saved.getDisplayName() + "\""
         );
+
+        notificationPublisher.notifyProviderRejected(saved, reason);
 
         int shopCount = shopRepository.findAllByProviderProfileIdOrderByCreatedAtDesc(saved.getId()).size();
         return AdminProviderDetailResponse.from(saved, shopCount);

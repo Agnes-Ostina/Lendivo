@@ -24,6 +24,9 @@ import lk.lendivo.inspection.exception.InspectionValidationException;
 import lk.lendivo.inspection.exception.InvalidInspectionTransitionException;
 import lk.lendivo.marketplace.exception.MarketplaceItemNotFoundException;
 import lk.lendivo.marketplace.exception.MarketplaceValidationException;
+import lk.lendivo.notification.exception.NotificationAccessDeniedException;
+import lk.lendivo.notification.exception.NotificationNotFoundException;
+import lk.lendivo.notification.exception.NotificationValidationException;
 import lk.lendivo.payment.exception.PaymentAccessDeniedException;
 import lk.lendivo.payment.exception.PaymentCallbackRejectedException;
 import lk.lendivo.payment.exception.PaymentConflictException;
@@ -633,6 +636,38 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return build(HttpStatus.CONFLICT, "ADMIN_CONFLICT", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(NotificationNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleNotificationNotFound(
+            NotificationNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "NOTIFICATION_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(NotificationAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleNotificationAccessDenied(
+            NotificationAccessDeniedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "NOTIFICATION_ACCESS_DENIED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(NotificationValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleNotificationValidation(
+            NotificationValidationException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        ex.getFieldErrors()
+                ));
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
