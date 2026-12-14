@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import lk.lendivo.catalogue.domain.ConditionRecordType;
 import lk.lendivo.catalogue.domain.ItemCategory;
+import lk.lendivo.catalogue.domain.ListingStatus;
 import lk.lendivo.catalogue.domain.RentalItem;
 import lk.lendivo.catalogue.domain.RentalItemCondition;
 import lk.lendivo.catalogue.domain.RentalItemOwnerType;
@@ -188,6 +189,13 @@ public class RentalItemService {
     public RentalItemResponse publishItem(AuthenticatedUserPrincipal principal, UUID itemId) {
         RentalItem item = getOwnedItemForMutation(principal, itemId);
 
+        if (item.getListingStatus() == ListingStatus.DEACTIVATED) {
+            throw new RentalItemValidationException(
+                    "This listing was deactivated by an administrator and cannot be published until reactivated.",
+                    Map.of("listingStatus", "Contact an administrator to reactivate a moderated listing.")
+            );
+        }
+
         if (item.getOwnerType() == RentalItemOwnerType.SHOP) {
             providerEligibilityService.assertCanPublishListings(principal.userId(), ProviderType.SHOP_OWNER);
             if (!item.getShop().isActive()) {
@@ -217,6 +225,13 @@ public class RentalItemService {
         RentalItem item = isAdmin(principal)
                 ? getAuthorizedItemForRead(principal, itemId)
                 : getOwnedItemForMutation(principal, itemId);
+
+        if (item.getListingStatus() == ListingStatus.DEACTIVATED && !isAdmin(principal)) {
+            throw new RentalItemValidationException(
+                    "This listing was deactivated by an administrator and cannot be modified by a provider.",
+                    Map.of("listingStatus", "Contact an administrator to reactivate a moderated listing.")
+            );
+        }
 
         item.unpublish();
         RentalItem saved = rentalItemRepository.saveAndFlush(item);

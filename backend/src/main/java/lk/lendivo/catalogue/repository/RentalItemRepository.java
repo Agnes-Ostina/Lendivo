@@ -4,6 +4,7 @@ import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import lk.lendivo.catalogue.domain.ListingStatus;
 import lk.lendivo.catalogue.domain.RentalItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -41,7 +42,8 @@ public interface RentalItemRepository
             "shop.providerProfile.user",
             "shopLocation",
             "providerProfile",
-            "providerProfile.user"
+            "providerProfile.user",
+            "moderatedByUser"
     })
     Optional<RentalItem> findWithDetailsById(UUID id);
 
@@ -74,4 +76,6 @@ public interface RentalItemRepository
             "providerProfile.user"
     })
     List<RentalItem> findAllByOrderByCreatedAtDesc();
+
+    long countByListingStatus(ListingStatus listingStatus);
 }

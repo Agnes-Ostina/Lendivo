@@ -23,6 +23,7 @@ import java.util.UUID;
 public class User {
 
     public static final String STATUS_ACTIVE = "ACTIVE";
+    public static final String STATUS_DISABLED = "DISABLED";
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -130,6 +131,18 @@ public class User {
 
     public boolean isActive() {
         return STATUS_ACTIVE.equalsIgnoreCase(this.accountStatus);
+    }
+
+    public boolean isDisabled() {
+        return STATUS_DISABLED.equalsIgnoreCase(this.accountStatus);
+    }
+
+    public void disable() {
+        this.accountStatus = STATUS_DISABLED;
+    }
+
+    public void reactivate() {
+        this.accountStatus = STATUS_ACTIVE;
     }
 
     @Override

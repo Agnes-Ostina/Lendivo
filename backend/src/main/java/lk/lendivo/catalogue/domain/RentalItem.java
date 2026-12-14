@@ -16,6 +16,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
+import lk.lendivo.identity.domain.User;
 import lk.lendivo.provider.domain.ProviderProfile;
 import lk.lendivo.shop.domain.Shop;
 import lk.lendivo.shop.domain.ShopLocation;
@@ -71,6 +72,16 @@ public class RentalItem {
     @Enumerated(EnumType.STRING)
     @Column(name = "listing_status", nullable = false, length = 20)
     private ListingStatus listingStatus = ListingStatus.DRAFT;
+
+    @Column(name = "moderation_reason", length = 1000)
+    private String moderationReason;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "moderated_by_user_id")
+    private User moderatedByUser;
+
+    @Column(name = "moderated_at")
+    private Instant moderatedAt;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -183,6 +194,20 @@ public class RentalItem {
         this.listingStatus = ListingStatus.UNPUBLISHED;
     }
 
+    public void deactivateByAdmin(User adminActor, String reason) {
+        this.listingStatus = ListingStatus.DEACTIVATED;
+        this.moderationReason = reason;
+        this.moderatedByUser = adminActor;
+        this.moderatedAt = Instant.now();
+    }
+
+    public void reactivateByAdmin(User adminActor, String reason) {
+        this.listingStatus = ListingStatus.UNPUBLISHED;
+        this.moderationReason = reason;
+        this.moderatedByUser = adminActor;
+        this.moderatedAt = Instant.now();
+    }
+
     public UUID resolveOwnerUserId() {
         if (ownerType == RentalItemOwnerType.SHOP && shop != null) {
             return shop.getProviderProfile().getUser().getId();
@@ -243,6 +268,18 @@ public class RentalItem {
 
     public ListingStatus getListingStatus() {
         return listingStatus;
+    }
+
+    public String getModerationReason() {
+        return moderationReason;
+    }
+
+    public User getModeratedByUser() {
+        return moderatedByUser;
+    }
+
+    public Instant getModeratedAt() {
+        return moderatedAt;
     }
 
     public Instant getCreatedAt() {
