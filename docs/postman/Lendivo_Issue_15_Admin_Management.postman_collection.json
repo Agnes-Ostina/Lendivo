@@ -1,0 +1,260 @@
+{
+  "info": {
+    "_postman_id": "d4f38c2a-9e2b-47a1-9e15-151515151515",
+    "name": "Lendivo — Issue #15 Admin Dashboard & Platform Management",
+    "description": "Verification collection for Lendivo Issue #15 (/api/admin/**). Uses placeholder environment variables only — supply local test credentials at runtime.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "adminEmail", "value": "admin@lendivo.local" },
+    { "key": "adminPassword", "value": "REPLACE_WITH_LOCAL_ADMIN_PASSWORD" },
+    { "key": "adminToken", "value": "" },
+    { "key": "nonAdminToken", "value": "" },
+    { "key": "targetUserId", "value": "00000000-0000-0000-0000-000000000000" },
+    { "key": "targetProviderId", "value": "00000000-0000-0000-0000-000000000000" },
+    { "key": "targetListingId", "value": "00000000-0000-0000-0000-000000000000" },
+    { "key": "targetReservationId", "value": "00000000-0000-0000-0000-000000000000" },
+    { "key": "targetPaymentId", "value": "00000000-0000-0000-0000-000000000000" }
+  ],
+  "item": [
+    {
+      "name": "1. Admin Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login returns 200', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "if (data.accessToken) { pm.collectionVariables.set('adminToken', data.accessToken); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Dashboard Operational Summary",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/dashboard/summary"
+      }
+    },
+    {
+      "name": "3a. Search Users",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/users?page=0&size=20"
+      }
+    },
+    {
+      "name": "3b. Get User Detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}"
+      }
+    },
+    {
+      "name": "4a. Disable User Account",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetStatus\": \"DISABLED\",\n  \"reason\": \"Account suspended pending verification review\"\n}"
+        },
+        "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}/status"
+      }
+    },
+    {
+      "name": "4b. Reactivate User Account",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetStatus\": \"ACTIVE\",\n  \"reason\": \"Review completed; account restored\"\n}"
+        },
+        "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}/status"
+      }
+    },
+    {
+      "name": "5a. List Pending Providers",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/providers?verificationStatus=PENDING&page=0&size=20"
+      }
+    },
+    {
+      "name": "5b. Approve Provider Profile",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Verified business registration and contact details\"\n}"
+        },
+        "url": "{{baseUrl}}/api/admin/providers/{{targetProviderId}}/approve"
+      }
+    },
+    {
+      "name": "5c. Reject Provider Profile",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Incomplete verification details provided\"\n}"
+        },
+        "url": "{{baseUrl}}/api/admin/providers/{{targetProviderId}}/reject"
+      }
+    },
+    {
+      "name": "6a. Search Listings",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/listings?page=0&size=20"
+      }
+    },
+    {
+      "name": "6b. Deactivate Listing",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Listing violates marketplace safety guidelines\"\n}"
+        },
+        "url": "{{baseUrl}}/api/admin/listings/{{targetListingId}}/deactivate"
+      }
+    },
+    {
+      "name": "6c. Reactivate Listing (to UNPUBLISHED)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Compliance issue resolved\"\n}"
+        },
+        "url": "{{baseUrl}}/api/admin/listings/{{targetListingId}}/reactivate"
+      }
+    },
+    {
+      "name": "7a. Reservations Overview (Read-Only)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/reservations?page=0&size=20"
+      }
+    },
+    {
+      "name": "7b. Reservation Detail (Read-Only)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/reservations/{{targetReservationId}}"
+      }
+    },
+    {
+      "name": "8a. Payment Transactions Overview (Read-Only)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/payments?page=0&size=20"
+      }
+    },
+    {
+      "name": "8b. Payment Transaction Detail (Read-Only)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/payments/{{targetPaymentId}}"
+      }
+    },
+    {
+      "name": "9. Admin Audit Logs",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/audit-logs?page=0&size=20"
+      }
+    },
+    {
+      "name": "10. Non-Admin Rejection Check (Expect 403)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{nonAdminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/dashboard/summary"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Non-admin request is rejected with 403 Forbidden', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -77,6 +77,16 @@ public class ProviderProfile {
     @Column(name = "verification_status", nullable = false, length = 20)
     private VerificationStatus verificationStatus;
 
+    @Column(name = "verification_note", length = 1000)
+    private String verificationNote;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "verified_by_user_id")
+    private User verifiedByUser;
+
+    @Column(name = "verified_at")
+    private Instant verifiedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -158,6 +168,20 @@ public class ProviderProfile {
         this.nicNumber = nicNumber;
     }
 
+    public void approveVerification(User adminActor, String note) {
+        this.verificationStatus = VerificationStatus.APPROVED;
+        this.verificationNote = note;
+        this.verifiedByUser = adminActor;
+        this.verifiedAt = Instant.now();
+    }
+
+    public void rejectVerification(User adminActor, String reason) {
+        this.verificationStatus = VerificationStatus.REJECTED;
+        this.verificationNote = reason;
+        this.verifiedByUser = adminActor;
+        this.verifiedAt = Instant.now();
+    }
+
     public boolean isEligibleToPublishListings() {
         return providerType.isRentalListingCapable()
                 && (!providerType.requiresAdminReview() || verificationStatus == VerificationStatus.APPROVED);
@@ -217,6 +241,18 @@ public class ProviderProfile {
 
     public VerificationStatus getVerificationStatus() {
         return verificationStatus;
+    }
+
+    public String getVerificationNote() {
+        return verificationNote;
+    }
+
+    public User getVerifiedByUser() {
+        return verifiedByUser;
+    }
+
+    public Instant getVerifiedAt() {
+        return verifiedAt;
     }
 
     public Instant getCreatedAt() {

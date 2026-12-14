@@ -8,13 +8,29 @@ import lk.lendivo.payment.domain.PaymentMethod;
 import lk.lendivo.payment.domain.PaymentPurpose;
 import lk.lendivo.payment.domain.PaymentStatus;
 import lk.lendivo.payment.domain.PaymentTransaction;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface PaymentTransactionRepository extends JpaRepository<PaymentTransaction, UUID> {
+public interface PaymentTransactionRepository
+        extends JpaRepository<PaymentTransaction, UUID>, JpaSpecificationExecutor<PaymentTransaction> {
+
+    @Override
+    @EntityGraph(attributePaths = {
+            "reservation",
+            "chargeBreakdown",
+            "settlement",
+            "customer",
+            "providerUser",
+            "providerProfile"
+    })
+    Page<PaymentTransaction> findAll(Specification<PaymentTransaction> spec, Pageable pageable);
 
     @EntityGraph(attributePaths = {
             "reservation",
@@ -101,4 +117,8 @@ public interface PaymentTransactionRepository extends JpaRepository<PaymentTrans
             PaymentMethod paymentMethod,
             PaymentStatus status
     );
+
+    long countByStatus(PaymentStatus status);
+
+    long countByCustomerId(UUID customerId);
 }

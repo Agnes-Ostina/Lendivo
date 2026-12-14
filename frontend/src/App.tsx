@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/AppLayout'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { AdminPortalPage } from './pages/AdminPortalPage'
 import { CustomerReservationsPage } from './pages/CustomerReservationsPage'
 import { ForbiddenPage } from './pages/ForbiddenPage'
 import { HomePage } from './pages/HomePage'
@@ -80,7 +81,55 @@ function App() {
           path="/dashboard/admin"
           element={
             <ProtectedRoute allowedRoles={['ADMIN']}>
-              <RoleDashboardPage role="ADMIN" />
+              <AdminPortalPage section="dashboard" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminPortalPage section="users" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/providers"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminPortalPage section="providers" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/listings"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminPortalPage section="listings" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/reservations"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminPortalPage section="reservations" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/payments"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminPortalPage section="payments" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/audit-logs"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminPortalPage section="audit" />
             </ProtectedRoute>
           }
         />

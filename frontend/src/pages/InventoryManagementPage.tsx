@@ -31,6 +31,7 @@ function statusPillClass(status: ListingStatus): string {
     case 'DRAFT':
       return 'status-pill status-pill-pending'
     case 'UNPUBLISHED':
+    case 'DEACTIVATED':
       return 'status-pill status-pill-rejected'
   }
 }

@@ -3,6 +3,10 @@ package lk.lendivo.common;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import lk.lendivo.admin.exception.AdminAccessDeniedException;
+import lk.lendivo.admin.exception.AdminConflictException;
+import lk.lendivo.admin.exception.AdminNotFoundException;
+import lk.lendivo.admin.exception.AdminValidationException;
 import lk.lendivo.catalogue.exception.ItemCategoryNotFoundException;
 import lk.lendivo.catalogue.exception.RentalItemAccessDeniedException;
 import lk.lendivo.catalogue.exception.RentalItemImageNotFoundException;
@@ -589,6 +593,46 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return build(HttpStatus.CONFLICT, "RELOCATION_CONFLICT", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(AdminNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleAdminNotFound(
+            AdminNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, "ADMIN_RESOURCE_NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(AdminAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAdminAccessDenied(
+            AdminAccessDeniedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.FORBIDDEN, "ADMIN_ACCESS_DENIED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(AdminValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleAdminValidation(
+            AdminValidationException ex,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.withFieldErrors(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.name(),
+                        "VALIDATION_ERROR",
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        ex.getFieldErrors()
+                ));
+    }
+
+    @ExceptionHandler(AdminConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleAdminConflict(
+            AdminConflictException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, "ADMIN_CONFLICT", ex.getMessage(), request);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)

@@ -2,7 +2,7 @@ export type RentalItemOwnerType = 'SHOP' | 'INDIVIDUAL_LENDER'
 
 export type RentalRateUnit = 'HOURLY' | 'DAILY' | 'WEEKLY'
 
-export type ListingStatus = 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED'
+export type ListingStatus = 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED' | 'DEACTIVATED'
 
 export type ConditionRecordType = 'BASELINE' | 'PICKUP' | 'RETURN'
 
@@ -106,6 +106,7 @@ export const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {
   DRAFT: 'Draft',
   PUBLISHED: 'Published',
   UNPUBLISHED: 'Unpublished',
+  DEACTIVATED: 'Deactivated (Admin)',
 }
 
 export const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
