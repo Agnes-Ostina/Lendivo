@@ -12,6 +12,7 @@ import lk.lendivo.identity.web.dto.AuthResponse;
 import lk.lendivo.identity.web.dto.LoginRequest;
 import lk.lendivo.identity.web.dto.RegisterRequest;
 import lk.lendivo.identity.web.dto.UserProfileResponse;
+import lk.lendivo.notification.service.WorkflowNotificationPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,18 +25,21 @@ public class AuthService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final WorkflowNotificationPublisher notificationPublisher;
     private final String dummyPasswordHash;
 
     public AuthService(
             UserRepository userRepository,
             RoleRepository roleRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService
+            JwtService jwtService,
+            WorkflowNotificationPublisher notificationPublisher
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.notificationPublisher = notificationPublisher;
         this.dummyPasswordHash = passwordEncoder.encode("lendivo-timing-defense-placeholder");
     }
 
@@ -64,6 +68,7 @@ public class AuthService {
 
         try {
             User saved = userRepository.saveAndFlush(user);
+            notificationPublisher.notifyAccountRegistered(saved, requestedRole);
             return UserProfileResponse.from(saved);
         } catch (DataIntegrityViolationException ex) {
             throw new DuplicateEmailException();

@@ -2,8 +2,15 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { getAllowedRoleRoutes, ROLE_METADATA } from '../types/auth'
 import { isProviderUser } from '../types/provider'
+import { NotificationBell } from './NotificationBell'
 
-export function AppLayout() {
+interface AppLayoutProps {
+  enableNotificationPolling?: boolean
+}
+
+export function AppLayout({
+  enableNotificationPolling = import.meta.env.MODE !== 'test',
+}: AppLayoutProps) {
   const { isAuthenticated, user, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -152,6 +159,7 @@ export function AppLayout() {
                     Sell to Shops
                   </NavLink>
                 )}
+                <NotificationBell autoFetch={enableNotificationPolling} />
                 <div className="nav-user">
                   <span className="nav-user-name">{user?.fullName}</span>
                   <div className="nav-role-badges">

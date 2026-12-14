@@ -1,0 +1,97 @@
+{
+  "info": {
+    "_postman_id": "e16a16b0-4f16-4c16-8a16-161616161616",
+    "name": "Lendivo — Issue #16 Email & In-App Notifications",
+    "description": "Verification collection for Lendivo Issue #16 (/api/notifications/**). Uses placeholder variables only — never commit real credentials or tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "userEmail", "value": "user@lendivo.local" },
+    { "key": "userPassword", "value": "REPLACE_WITH_LOCAL_TEST_PASSWORD" },
+    { "key": "accessToken", "value": "" },
+    { "key": "notificationId", "value": "00000000-0000-0000-0000-000000000000" }
+  ],
+  "item": [
+    {
+      "name": "1. Sign In (Capture Access Token)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login returns 200', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "if (data.accessToken) { pm.collectionVariables.set('accessToken', data.accessToken); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Get Notifications (Paginated)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/notifications?page=0&size=20"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Get notifications returns 200', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "if (data.items && data.items.length > 0) { pm.collectionVariables.set('notificationId', data.items[0].id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Get Unread Notification Count",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/notifications/unread-count"
+      }
+    },
+    {
+      "name": "4. Mark Notification as Read",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/notifications/{{notificationId}}/read"
+      }
+    },
+    {
+      "name": "5. Mark All Notifications as Read",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/notifications/read-all"
+      }
+    }
+  ]
+}

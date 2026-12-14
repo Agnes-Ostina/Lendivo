@@ -15,6 +15,7 @@ import lk.lendivo.identity.domain.RoleCode;
 import lk.lendivo.identity.domain.User;
 import lk.lendivo.identity.repository.UserRepository;
 import lk.lendivo.identity.security.AuthenticatedUserPrincipal;
+import lk.lendivo.notification.service.WorkflowNotificationPublisher;
 import lk.lendivo.payment.config.PaymentProperties;
 import lk.lendivo.payment.domain.CallbackProcessingStatus;
 import lk.lendivo.payment.domain.PaymentAttempt;
@@ -85,6 +86,7 @@ public class PaymentWorkflowService {
     private final PayHereGatewayService payHereGatewayService;
     private final PaymentCallbackAuditService callbackAuditService;
     private final PaymentProperties paymentProperties;
+    private final WorkflowNotificationPublisher notificationPublisher;
 
     public PaymentWorkflowService(
             PaymentTransactionRepository transactionRepository,
@@ -100,7 +102,8 @@ public class PaymentWorkflowService {
             ProviderPaymentSettingsService paymentSettingsService,
             PayHereGatewayService payHereGatewayService,
             PaymentCallbackAuditService callbackAuditService,
-            PaymentProperties paymentProperties
+            PaymentProperties paymentProperties,
+            WorkflowNotificationPublisher notificationPublisher
     ) {
         this.transactionRepository = transactionRepository;
         this.attemptRepository = attemptRepository;
@@ -116,6 +119,7 @@ public class PaymentWorkflowService {
         this.payHereGatewayService = payHereGatewayService;
         this.callbackAuditService = callbackAuditService;
         this.paymentProperties = paymentProperties;
+        this.notificationPublisher = notificationPublisher;
     }
 
     @Transactional
@@ -235,6 +239,13 @@ public class PaymentWorkflowService {
                             ? "PayHere Sandbox checkout initiated."
                             : "Pay-at-shop payment selected; awaiting provider confirmation."
             ));
+
+            if (request.paymentMethod() == PaymentMethod.PAY_AT_SHOP) {
+                notificationPublisher.notifyPaymentPending(
+                        transaction,
+                        "Present payment in person at the provider shop to complete confirmation."
+                );
+            }
         } else if (request.paymentMethod() == PaymentMethod.PAYHERE_ONLINE) {
             // Re-initiating an unpaid pending PayHere checkout creates a new auditable attempt
             int nextAttemptNumber = attemptRepository
@@ -558,6 +569,7 @@ public class PaymentWorkflowService {
                 ));
 
                 advanceReservationAfterVerifiedPayment(tx, tx.getCustomer());
+                notificationPublisher.notifyPaymentSucceeded(tx);
             }
             case "0" -> {
                 tx.recordPendingGatewayRef(paymentId);
@@ -583,6 +595,7 @@ public class PaymentWorkflowService {
                         CallbackProcessingStatus.PROCESSED,
                         "PayHere pending callback recorded; awaiting final verification."
                 ));
+                notificationPublisher.notifyPaymentPending(tx, "Gateway reported payment is pending final verification.");
             }
             case "-1" -> {
                 tx.markCancelled(paymentId, safeMessage);
@@ -633,6 +646,7 @@ public class PaymentWorkflowService {
                         CallbackProcessingStatus.PROCESSED,
                         "PayHere failed callback recorded."
                 ));
+                notificationPublisher.notifyPaymentFailed(tx, safeMessage);
             }
             case "-3" -> {
                 tx.markChargedBack(paymentId, safeMessage);
@@ -658,6 +672,7 @@ public class PaymentWorkflowService {
                         CallbackProcessingStatus.PROCESSED,
                         "PayHere chargeback callback recorded."
                 ));
+                notificationPublisher.notifyPaymentFailed(tx, safeMessage);
             }
             default -> {
                 callbackAuditService.recordAuditedCallback(
@@ -775,6 +790,7 @@ public class PaymentWorkflowService {
         attemptRepository.saveAndFlush(latestAttempt);
 
         advanceReservationAfterVerifiedPayment(tx, actor);
+        notificationPublisher.notifyPayAtShopConfirmed(tx, receiptRef);
 
         return toTransactionResponse(tx, true);
     }

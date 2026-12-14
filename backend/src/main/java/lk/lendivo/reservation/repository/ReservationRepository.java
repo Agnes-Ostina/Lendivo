@@ -1,6 +1,9 @@
 package lk.lendivo.reservation.repository;
 
 import jakarta.persistence.LockModeType;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lk.lendivo.reservation.domain.Reservation;
@@ -98,4 +101,28 @@ public interface ReservationRepository
     long countByStatus(ReservationStatus status);
 
     long countByCustomerId(UUID customerId);
+
+    @EntityGraph(attributePaths = {
+            "customer",
+            "providerUser",
+            "shop",
+            "providerProfile"
+    })
+    List<Reservation> findByStatusInAndStartDateBetween(
+            Collection<ReservationStatus> statuses,
+            LocalDate from,
+            LocalDate to
+    );
+
+    @EntityGraph(attributePaths = {
+            "customer",
+            "providerUser",
+            "shop",
+            "providerProfile"
+    })
+    List<Reservation> findByStatusAndEndDateBetween(
+            ReservationStatus status,
+            LocalDate from,
+            LocalDate to
+    );
 }

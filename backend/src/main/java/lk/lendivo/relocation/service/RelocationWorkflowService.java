@@ -67,6 +67,7 @@ import lk.lendivo.relocation.web.dto.UpdateRelocationSubmissionRequest;
 import lk.lendivo.shop.domain.Shop;
 import lk.lendivo.shop.repository.ShopRepository;
 import lk.lendivo.storage.ObjectStorageService;
+import lk.lendivo.notification.service.WorkflowNotificationPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -89,6 +90,7 @@ public class RelocationWorkflowService {
     private final RentalItemService rentalItemService;
     private final RentalItemRepository rentalItemRepository;
     private final ObjectStorageService objectStorageService;
+    private final WorkflowNotificationPublisher notificationPublisher;
 
     public RelocationWorkflowService(
             RelocationSubmissionRepository submissionRepository,
@@ -103,7 +105,8 @@ public class RelocationWorkflowService {
             UserRepository userRepository,
             RentalItemService rentalItemService,
             RentalItemRepository rentalItemRepository,
-            ObjectStorageService objectStorageService
+            ObjectStorageService objectStorageService,
+            WorkflowNotificationPublisher notificationPublisher
     ) {
         this.submissionRepository = submissionRepository;
         this.imageRepository = imageRepository;
@@ -118,6 +121,7 @@ public class RelocationWorkflowService {
         this.rentalItemService = rentalItemService;
         this.rentalItemRepository = rentalItemRepository;
         this.objectStorageService = objectStorageService;
+        this.notificationPublisher = notificationPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -310,6 +314,7 @@ public class RelocationWorkflowService {
                 seller,
                 "Seller provided additional information: " + responseMsg
         ));
+        notificationPublisher.notifyRelocationInfoProvided(saved);
         return toDetailResponse(saved);
     }
 
@@ -358,6 +363,7 @@ public class RelocationWorkflowService {
                         ? "Seller accepted offer of " + offer.getOfferAmount() + " " + offer.getCurrency() + ": " + note
                         : "Seller accepted offer of " + offer.getOfferAmount() + " " + offer.getCurrency() + "."
         ));
+        notificationPublisher.notifyRelocationOfferAccepted(saved, offer);
         return toDetailResponse(saved);
     }
 
@@ -399,6 +405,7 @@ public class RelocationWorkflowService {
                         ? "Seller declined offer: " + note
                         : "Seller declined offer of " + offer.getOfferAmount() + " " + offer.getCurrency() + "."
         ));
+        notificationPublisher.notifyRelocationOfferDeclined(saved, offer);
         return toDetailResponse(saved);
     }
 
@@ -537,6 +544,7 @@ public class RelocationWorkflowService {
                 actor,
                 "Shop requested additional information: " + message
         ));
+        notificationPublisher.notifyRelocationInfoRequested(saved, message);
         return toDetailResponse(saved);
     }
 
@@ -571,7 +579,7 @@ public class RelocationWorkflowService {
         BigDecimal amount = request.offerAmount().setScale(2, RoundingMode.HALF_UP);
         String notes = normalizeOptional(request.offerNotes());
 
-        offerRepository.saveAndFlush(new RelocationOffer(
+        RelocationOffer savedOffer = offerRepository.saveAndFlush(new RelocationOffer(
                 sub,
                 sub.getAssignedShop(),
                 actor,
@@ -599,6 +607,7 @@ public class RelocationWorkflowService {
                 actor,
                 "Shop made an offer of " + amount + " " + DEFAULT_CURRENCY + "."
         ));
+        notificationPublisher.notifyRelocationOfferMade(saved, savedOffer);
         return toDetailResponse(saved);
     }
 
@@ -634,6 +643,7 @@ public class RelocationWorkflowService {
                 actor,
                 reason != null ? "Shop confirmed acquisition: " + reason : "Shop explicitly confirmed item acquisition."
         ));
+        notificationPublisher.notifyRelocationShopAccepted(saved);
         return toDetailResponse(saved);
     }
 
@@ -678,6 +688,7 @@ public class RelocationWorkflowService {
                 actor,
                 "Shop rejected submission: " + reason
         ));
+        notificationPublisher.notifyRelocationRejected(saved, reason);
         return toDetailResponse(saved);
     }
 
@@ -774,6 +785,7 @@ public class RelocationWorkflowService {
                 actor,
                 auditNote
         ));
+        notificationPublisher.notifyRelocationCompleted(saved);
 
         return new InventoryConversionResponse(toDetailResponse(saved), createdItem);
     }

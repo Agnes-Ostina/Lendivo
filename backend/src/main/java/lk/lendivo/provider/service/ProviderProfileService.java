@@ -10,6 +10,7 @@ import lk.lendivo.identity.domain.User;
 import lk.lendivo.identity.repository.UserRepository;
 import lk.lendivo.identity.security.AuthenticatedUserPrincipal;
 import lk.lendivo.identity.service.InvalidCredentialsException;
+import lk.lendivo.notification.service.WorkflowNotificationPublisher;
 import lk.lendivo.provider.domain.ProviderProfile;
 import lk.lendivo.provider.domain.ProviderType;
 import lk.lendivo.provider.exception.DuplicateProviderProfileException;
@@ -37,13 +38,16 @@ public class ProviderProfileService {
 
     private final ProviderProfileRepository providerProfileRepository;
     private final UserRepository userRepository;
+    private final WorkflowNotificationPublisher notificationPublisher;
 
     public ProviderProfileService(
             ProviderProfileRepository providerProfileRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            WorkflowNotificationPublisher notificationPublisher
     ) {
         this.providerProfileRepository = providerProfileRepository;
         this.userRepository = userRepository;
+        this.notificationPublisher = notificationPublisher;
     }
 
     @Transactional
@@ -104,6 +108,7 @@ public class ProviderProfileService {
 
         try {
             ProviderProfile saved = providerProfileRepository.saveAndFlush(profile);
+            notificationPublisher.notifyProviderProfileSubmitted(saved);
             return ProviderProfileResponse.from(saved);
         } catch (DataIntegrityViolationException ex) {
             throw new DuplicateProviderProfileException();

@@ -18,6 +18,7 @@ import lk.lendivo.identity.domain.RoleCode;
 import lk.lendivo.identity.domain.User;
 import lk.lendivo.identity.repository.UserRepository;
 import lk.lendivo.identity.security.AuthenticatedUserPrincipal;
+import lk.lendivo.notification.service.WorkflowNotificationPublisher;
 import lk.lendivo.pricing.service.RentalSettlementService;
 import lk.lendivo.provider.domain.ProviderProfile;
 import lk.lendivo.reservation.domain.Reservation;
@@ -63,6 +64,7 @@ public class ReservationService {
     private final RentalItemRepository rentalItemRepository;
     private final UserRepository userRepository;
     private final RentalSettlementService rentalSettlementService;
+    private final WorkflowNotificationPublisher notificationPublisher;
 
     public ReservationService(
             ReservationRepository reservationRepository,
@@ -70,7 +72,8 @@ public class ReservationService {
             ReservationStatusHistoryRepository historyRepository,
             RentalItemRepository rentalItemRepository,
             UserRepository userRepository,
-            RentalSettlementService rentalSettlementService
+            RentalSettlementService rentalSettlementService,
+            WorkflowNotificationPublisher notificationPublisher
     ) {
         this.reservationRepository = reservationRepository;
         this.reservationItemRepository = reservationItemRepository;
@@ -78,6 +81,7 @@ public class ReservationService {
         this.rentalItemRepository = rentalItemRepository;
         this.userRepository = userRepository;
         this.rentalSettlementService = rentalSettlementService;
+        this.notificationPublisher = notificationPublisher;
     }
 
     @Transactional
@@ -260,6 +264,8 @@ public class ReservationService {
                 preparedLines.get(0).item().getRentalRateUnit()
         );
 
+        notificationPublisher.notifyReservationCreated(savedReservation);
+
         return ReservationDetailResponse.from(
                 savedReservation,
                 savedItems.stream().map(ReservationItemResponse::from).toList(),
@@ -355,6 +361,8 @@ public class ReservationService {
                 actor,
                 historyNote
         ));
+
+        notificationPublisher.notifyReservationCancelled(saved, actor.getId(), reason);
 
         return buildDetailResponse(saved);
     }
