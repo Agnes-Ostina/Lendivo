@@ -142,7 +142,7 @@ describe('Provider onboarding and profile management', () => {
     expect(screen.queryByLabelText(/NIC number/i)).not.toBeInTheDocument()
 
     // Clear prefilled contact person and submit to trigger client-side validation
-    await user.clear(screen.getByLabelText(/Contact person name/i))
+    await user.clear(await screen.findByLabelText(/Contact person name/i))
     await user.click(screen.getByRole('button', { name: /Submit profile for review/i }))
 
     expect(await screen.findByText('Shop or business name is required.')).toBeInTheDocument()

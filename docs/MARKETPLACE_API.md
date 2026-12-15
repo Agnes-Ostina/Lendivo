@@ -10,7 +10,7 @@ The public marketplace discovery module (`lk.lendivo.marketplace`) allows guests
 
 Every query in `GET /api/marketplace/items` and `GET /api/marketplace/items/{itemId}` enforces identical visibility predicates at the database/service layer. A rental item is publicly visible **only when ALL** conditions hold:
 
-1. `listing_status = 'PUBLISHED'` (excludes `DRAFT` and `UNPUBLISHED` items).
+1. `listing_status = 'PUBLISHED'` (excludes `DRAFT`, `UNPUBLISHED`, and admin-`DEACTIVATED` items).
 2. `item_categories.active = TRUE`.
 3. For **`SHOP`** items:
    - `shops.status = 'ACTIVE'`
