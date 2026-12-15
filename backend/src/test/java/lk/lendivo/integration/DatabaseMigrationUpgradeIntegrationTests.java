@@ -105,11 +105,7 @@ class DatabaseMigrationUpgradeIntegrationTests {
             UUID itemId = UUID.randomUUID();
             UUID reservationId = UUID.randomUUID();
 
-            try (Connection conn = dataSource.getConnection()) {
-                try (Statement s = conn.createStatement()) {
-                    s.execute("SET search_path TO " + schema);
-                }
-
+            withSchemaConnection(schema, conn -> {
                 long categoryId;
                 try (Statement s = conn.createStatement();
                      ResultSet rs = s.executeQuery("SELECT id FROM item_categories ORDER BY id ASC LIMIT 1")) {
@@ -180,7 +176,7 @@ class DatabaseMigrationUpgradeIntegrationTests {
                     ps.setObject(5, profileId);
                     ps.executeUpdate();
                 }
-            }
+            });
 
             // 3. Upgrade the populated schema through V6..V12
             Flyway upgradeFlyway = Flyway.configure()
@@ -200,10 +196,7 @@ class DatabaseMigrationUpgradeIntegrationTests {
             assertThat(countRows(schema, "rental_items")).isEqualTo(1);
             assertThat(countRows(schema, "reservations")).isEqualTo(1);
 
-            try (Connection conn = dataSource.getConnection()) {
-                try (Statement s = conn.createStatement()) {
-                    s.execute("SET search_path TO " + schema);
-                }
+            withSchemaConnection(schema, conn -> {
                 try (PreparedStatement ps = conn.prepareStatement("""
                         INSERT INTO notifications
                         (recipient_user_id, notification_type, channel, idempotency_key, title, message, delivery_status)
@@ -212,9 +205,49 @@ class DatabaseMigrationUpgradeIntegrationTests {
                     ps.setObject(1, customerId);
                     assertThat(ps.executeUpdate()).isEqualTo(1);
                 }
-            }
+            });
         } finally {
             dropSchemaQuietly(schema);
+        }
+    }
+
+    @FunctionalInterface
+    private interface SqlConnectionConsumer {
+        void accept(Connection conn) throws Exception;
+    }
+
+    private void withSchemaConnection(String schema, SqlConnectionConsumer action) throws Exception {
+        try (Connection conn = dataSource.getConnection()) {
+            String previousSearchPath = currentSearchPath(conn);
+            try (Statement s = conn.createStatement()) {
+                s.execute("SET search_path TO " + schema);
+            }
+            try {
+                action.accept(conn);
+            } finally {
+                // Restore session search_path before returning pooled connections to HikariCP.
+                restoreSearchPath(conn, previousSearchPath);
+            }
+        }
+    }
+
+    private static String currentSearchPath(Connection conn) throws Exception {
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT current_setting('search_path')")) {
+            return rs.next() ? rs.getString(1) : null;
+        }
+    }
+
+    private static void restoreSearchPath(Connection conn, String previousSearchPath) throws Exception {
+        if (previousSearchPath != null && !previousSearchPath.isBlank()) {
+            try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('search_path', ?, false)")) {
+                ps.setString(1, previousSearchPath);
+                ps.execute();
+            }
+        } else {
+            try (Statement stmt = conn.createStatement()) {
+                stmt.execute("RESET search_path");
+            }
         }
     }
 

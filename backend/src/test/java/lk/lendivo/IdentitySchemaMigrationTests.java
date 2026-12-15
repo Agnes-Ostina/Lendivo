@@ -50,12 +50,26 @@ class IdentitySchemaMigrationTests {
                 });
 
         try (Connection conn = dataSource.getConnection()) {
-            List<String> tables = queryTables(conn, "public");
+            String targetSchema = resolveFlywaySchema(conn);
+            List<String> tables = queryTables(conn, targetSchema);
             assertThat(tables).contains("users", "roles", "user_roles");
 
-            List<String> seededRoles = queryRoleCodes(conn, "public");
+            List<String> seededRoles = queryRoleCodes(conn, targetSchema);
             assertThat(seededRoles).containsExactlyInAnyOrderElementsOf(EXPECTED_ROLES);
         }
+    }
+
+    private String resolveFlywaySchema(Connection conn) throws SQLException {
+        String defaultSchema = flyway.getConfiguration().getDefaultSchema();
+        if (defaultSchema != null && !defaultSchema.isBlank()) {
+            return defaultSchema;
+        }
+        String[] schemas = flyway.getConfiguration().getSchemas();
+        if (schemas != null && schemas.length > 0 && schemas[0] != null && !schemas[0].isBlank()) {
+            return schemas[0];
+        }
+        String connectionSchema = conn.getSchema();
+        return (connectionSchema != null && !connectionSchema.isBlank()) ? connectionSchema : "public";
     }
 
     @Test
