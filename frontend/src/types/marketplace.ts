@@ -116,8 +116,10 @@ export function providerTypeLabel(type: RentalItemOwnerType): string {
   return type === 'SHOP' ? 'Rental Shop' : 'Individual Lender'
 }
 
-export function buildShortConditionLabel(condition: MarketplaceConditionSummary): string {
-  if (!condition.hasConditionNotes) {
+export function buildShortConditionLabel(
+  condition?: MarketplaceConditionSummary | null,
+): string {
+  if (!condition || !condition.hasConditionNotes) {
     return 'No pre-existing issues noted'
   }
   const parts: string[] = []

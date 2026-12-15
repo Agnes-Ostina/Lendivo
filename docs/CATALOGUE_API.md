@@ -13,7 +13,7 @@ The catalogue module (`lk.lendivo.catalogue`) enables approved **Shop Owners** (
 | Table | Purpose | Key Constraints |
 |---|---|---|
 | `item_categories` | Seeded rental item categories | Unique normalized name (`LOWER(BTRIM(name))`), `active` boolean flag; seeded with 8 marketplace categories |
-| `rental_items` | Rental item listings | Mutually exclusive ownership `CHECK` (`SHOP` with `shop_id` OR `INDIVIDUAL_LENDER` with `provider_profile_id`), `rental_rate > 0`, `refundable_deposit >= 0`, `total_quantity > 0`, `rental_rate_unit IN ('HOURLY','DAILY','WEEKLY')`, `listing_status IN ('DRAFT','PUBLISHED','UNPUBLISHED')` |
+| `rental_items` | Rental item listings | Mutually exclusive ownership `CHECK` (`SHOP` with `shop_id` OR `INDIVIDUAL_LENDER` with `provider_profile_id`), `rental_rate > 0`, `refundable_deposit >= 0`, `total_quantity > 0`, `rental_rate_unit IN ('HOURLY','DAILY','WEEKLY')`, `listing_status IN ('DRAFT','PUBLISHED','UNPUBLISHED','DEACTIVATED')` (`DEACTIVATED` added in `V10` for admin moderation) |
 | `rental_item_images` | Private image metadata (no binary blobs in PostgreSQL) | Unique `object_key`, allowed MIME `CHECK` (`image/jpeg`, `image/png`, `image/webp`), `file_size > 0`, `ON DELETE CASCADE` to `rental_items` |
 | `rental_item_conditions` | Structured item condition records (`BASELINE`, extensible to `PICKUP` / `RETURN`) | Partial unique index enforcing at most one `BASELINE` record per item, `ON DELETE CASCADE` to `rental_items` |
 
